@@ -102,6 +102,7 @@ jobs:
           cp -r site/yasal build/site/yasal
           cp assets/icon/icon.png build/site/icon.png
           cp -r site/tanitim/img build/site/img
+          cp site/tanitim/robots.txt site/tanitim/sitemap.xml build/site/
           echo "vakitbil.com" > build/site/CNAME
 
       - uses: actions/setup-python@v5
