@@ -15,6 +15,9 @@ Bu dosya, çalışmaya ara verildiğinde nereden devam edileceğini anlatır.
 ## Bitenler
 Uygulama (belge, garanti, kart, abonelik, çek/senet takibi; fotoğraftan tarih okuma; hatırlatmalar; şifreli yedek; uygulama kilidi; koyu/açık tema; 30 gün deneme ekranı; ödeme altyapısı kodu), isim kontrolü (marka, alan adı, mağazalar), site, e-posta, mağaza görselleri ve metinleri.
 
+- 11 Aralık: 4 dil (Türkçe, İngilizce, Rusça, Almanca). Metinler Türkçe yazılır, `L('...')` ile çevrilir; çeviriler `tool/i18n/tx.py`, sonra `python3 tool/i18n/gen.py`. Derlemede `tool/i18n/check.py` eksik çeviriyi yakalar. Mağaza metinleri 3 dilde `docs/MAGAZA_METINLERI.md` içinde.
+- 11 Aralık gözden geçirme: bildirimler en yakından sıralı kurulur (iPhone 64 sınırı), aylık ödemeler 3 ay ileri, deneme bitince bildirim kesilir ve 1 gün önce uyarı gelir; derlemede kod analizi ve 19 test.
+
 ## Sıradaki adımlar
 1. **Vergi:** Muhasebeciye sor: "Mobil uygulama gelirim için GVK mükerrer 20/B istisnasından yararlanabilir miyim? KDV yükümlülüğüm olur mu?"
    Plan: Her şey İsmet'in adına; istisna belgesi + 20/B için tanımlı kişisel banka hesabı.
