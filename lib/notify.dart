@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'entitlement.dart';
 import 'models.dart';
+import 'i18n.dart';
 
 class Notifier {
   static final _plugin = FlutterLocalNotificationsPlugin();
@@ -34,11 +35,11 @@ class Notifier {
 
   static String get timeText => '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
-  static const _details = NotificationDetails(
+  static NotificationDetails get _details => NotificationDetails(
     android: AndroidNotificationDetails(
       'hatirlatmalar',
-      'Hatırlatmalar',
-      channelDescription: 'Son tarih hatırlatmaları',
+      L('Hatırlatmalar'),
+      channelDescription: L('Son tarih hatırlatmaları'),
       importance: Importance.high,
       priority: Priority.high,
     ),
@@ -88,8 +89,8 @@ class Notifier {
         final when = tz.TZDateTime(tz.local, d.year, d.month, d.day, hour, minute);
         if (!when.isAfter(now)) continue;
         final body = off == 0
-            ? 'Bugün son gün: ${fmtDate(due)}'
-            : '$off gün kaldı · Son gün ${fmtDate(due)}';
+            ? L('Bugün son gün: {0}', [fmtDate(due)])
+            : L('{0} gün kaldı · Son gün {1}', [off, fmtDate(due)]);
         try {
           await _plugin.zonedSchedule(
             id++,

@@ -14,6 +14,7 @@ import 'models.dart';
 import 'notify.dart';
 import 'paywall.dart';
 import 'turkey.dart';
+import 'i18n.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -46,13 +47,13 @@ class _SettingsPageState extends State<SettingsPage> {
     final t = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: Notifier.hour, minute: Notifier.minute),
-      helpText: 'Hatırlatmalar saat kaçta gelsin?',
+      helpText: L('Hatırlatmalar saat kaçta gelsin?'),
       builder: (ctx, child) => MediaQuery(data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true), child: child!),
     );
     if (t == null) return;
     await Notifier.setTime(t.hour, t.minute, store.items);
     if (mounted) setState(() {});
-    _toast('Hatırlatmalar artık ${Notifier.timeText}\'da gelecek.');
+    _toast(L('Hatırlatmalar artık {0}\'da gelecek.', [Notifier.timeText]));
   }
 
   /// Şifre sorar. confirm: yeni yedek (iki kez + ipucu). Dönüş: (şifre, ipucu)
@@ -66,14 +67,14 @@ class _SettingsPageState extends State<SettingsPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
           backgroundColor: C.card,
-          title: Text(confirm ? 'Yedeğe şifre koy' : 'Yedeğin şifresi', style: display(22)),
+          title: Text(confirm ? L('Yedeğe şifre koy') : L('Yedeğin şifresi'), style: display(22)),
           content: SingleChildScrollView(
             child: AutofillGroup(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(
                   confirm
-                      ? 'Yedek dosyan bu şifreyle kilitlenir. Şifreyi biz de bilmeyiz; unutursan yedek açılamaz. Telefonun şifreyi kaydetmeyi önerirse kabul et.'
-                      : 'Yedeği alırken koyduğun şifreyi yaz.',
+                      ? L('Yedek dosyan bu şifreyle kilitlenir. Şifreyi biz de bilmeyiz; unutursan yedek açılamaz. Telefonun şifreyi kaydetmeyi önerirse kabul et.')
+                      : L('Yedeği alırken koyduğun şifreyi yaz.'),
                   style: TextStyle(color: C.muted, fontSize: 13, height: 1.4),
                 ),
                 if (!confirm && hint != null)
@@ -84,7 +85,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     child: Row(children: [
                       Icon(Icons.lightbulb_rounded, size: 18, color: C.amber),
                       const SizedBox(width: 8),
-                      Expanded(child: Text('İpucu: $hint', style: TextStyle(fontWeight: FontWeight.w700, color: C.ink))),
+                      Expanded(child: Text(L('İpucu: {0}', [hint]), style: TextStyle(fontWeight: FontWeight.w700, color: C.ink))),
                     ]),
                   ),
                 const SizedBox(height: 12),
@@ -93,32 +94,32 @@ class _SettingsPageState extends State<SettingsPage> {
                   obscureText: true,
                   autofocus: true,
                   autofillHints: [confirm ? AutofillHints.newPassword : AutofillHints.password],
-                  decoration: const InputDecoration(hintText: 'Şifre'),
+                  decoration: InputDecoration(hintText: L('Şifre')),
                 ),
                 if (confirm) ...[
                   const SizedBox(height: 8),
-                  TextField(controller: b, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: const InputDecoration(hintText: 'Şifre (tekrar)')),
+                  TextField(controller: b, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: InputDecoration(hintText: L('Şifre (tekrar)'))),
                   const SizedBox(height: 8),
-                  TextField(controller: h, maxLength: 60, decoration: const InputDecoration(hintText: 'İpucu (isteğe bağlı), ör. annemin doğum yılı', counterText: '')),
-                  Text('İpucu dosyada şifresiz durur, şifrenin kendisini yazma.', style: TextStyle(color: C.muted, fontSize: 11.5)),
+                  TextField(controller: h, maxLength: 60, decoration: InputDecoration(hintText: L('İpucu (isteğe bağlı), ör. annemin doğum yılı'), counterText: '')),
+                  Text(L('İpucu dosyada şifresiz durur, şifrenin kendisini yazma.'), style: TextStyle(color: C.muted, fontSize: 11.5)),
                 ],
                 if (err != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(err!, style: TextStyle(color: C.red, fontSize: 12.5))),
               ]),
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Vazgeç')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(L('Vazgeç'))),
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(100, 44)),
               onPressed: () {
-                if (confirm && a.text.length < 6) return setD(() => err = 'En az 6 karakter olsun.');
-                if (confirm && a.text != b.text) return setD(() => err = 'İki şifre aynı değil.');
-                if (confirm && h.text.trim().isNotEmpty && h.text.contains(a.text)) return setD(() => err = 'İpucu şifrenin kendisini içermesin.');
+                if (confirm && a.text.length < 6) return setD(() => err = L('En az 6 karakter olsun.'));
+                if (confirm && a.text != b.text) return setD(() => err = L('İki şifre aynı değil.'));
+                if (confirm && h.text.trim().isNotEmpty && h.text.contains(a.text)) return setD(() => err = L('İpucu şifrenin kendisini içermesin.'));
                 if (a.text.isEmpty) return;
                 TextInput.finishAutofillContext();
                 Navigator.pop(ctx, (a.text, h.text));
               },
-              child: Text(confirm ? 'Yedeği oluştur' : 'Aç'),
+              child: Text(confirm ? L('Yedeği oluştur') : L('Aç')),
             ),
           ],
         ),
@@ -128,14 +129,14 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _shareFile() async {
-    if (store.items.isEmpty) return _toast('Henüz yedeklenecek kayıt yok.');
+    if (store.items.isEmpty) return _toast(L('Henüz yedeklenecek kayıt yok.'));
     final r = await _askPassword(confirm: true);
     if (r == null) return;
-    _toast('Yedek hazırlanıyor…');
+    _toast(L('Yedek hazırlanıyor…'));
     try {
       await shareBackupFile(r.$1, hint: r.$2);
     } catch (_) {
-      _toast('Yedek dosyası oluşturulamadı.');
+      _toast(L('Yedek dosyası oluşturulamadı.'));
     }
   }
 
@@ -148,14 +149,14 @@ class _SettingsPageState extends State<SettingsPage> {
         final r = await _askPassword(confirm: false, hint: backupHint(text));
         if (r == null) return;
         pw = r.$1;
-        _toast('Yedek açılıyor…');
+        _toast(L('Yedek açılıyor…'));
       }
       final n = await restoreBackup(text, password: pw);
-      _toast(n == 0 ? 'Yeni kayıt bulunamadı (hepsi zaten var).' : '$n kayıt geri yüklendi.');
+      _toast(n == 0 ? L('Yeni kayıt bulunamadı (hepsi zaten var).') : L('{0} kayıt geri yüklendi.', [n]));
     } on WrongPassword {
-      _toast('Şifre yanlış. Tekrar dene.');
+      _toast(L('Şifre yanlış. Tekrar dene.'));
     } catch (_) {
-      _toast('Bu dosya bir Vakitbil yedeği değil ya da bozuk.');
+      _toast(L('Bu dosya bir Vakitbil yedeği değil ya da bozuk.'));
     }
   }
 
@@ -168,26 +169,26 @@ class _SettingsPageState extends State<SettingsPage> {
     final ok = await launchUrl(uri);
     if (!ok) {
       await Clipboard.setData(ClipboardData(text: supportEmail));
-      _toast('E-posta uygulaması açılamadı. Adres kopyalandı: $supportEmail');
+      _toast(L('E-posta uygulaması açılamadı. Adres kopyalandı: {0}', [supportEmail]));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final sub = entitlement.subscribed
-        ? 'Aboneliğin aktif'
+        ? L('Aboneliğin aktif')
         : entitlement.inTrial
-            ? 'Ücretsiz deneme: ${entitlement.trialDaysLeft} gün kaldı'
+            ? L('Ücretsiz deneme: {0} gün kaldı', [entitlement.trialDaysLeft])
             : entitlement.trialStarted
-                ? 'Deneme bitti, hatırlatmalar durdu'
-                : '${Entitlement.trialDays} gün ücretsiz dene';
+                ? L('Deneme bitti, hatırlatmalar durdu')
+                : L('{0} gün ücretsiz dene', [Entitlement.trialDays]);
     return Scaffold(
-      appBar: AppBar(title: Text('Ayarlar', style: display(24))),
+      appBar: AppBar(title: Text(L('Ayarlar'), style: display(24))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
           children: [
-            _label('Abonelik'),
+            _label(L('Abonelik')),
             _tile(
               icon: Icons.workspace_premium_rounded,
               title: 'Vakitbil Premium',
@@ -197,26 +198,26 @@ class _SettingsPageState extends State<SettingsPage> {
                 if (mounted) setState(() {});
               },
             ),
-            _label('Türkiye takvimi'),
+            _label(L('Türkiye takvimi')),
             _tile(
               icon: Icons.auto_awesome_rounded,
-              title: 'Tarihleri otomatik ekle',
-              sub: 'Araç muayenesi, MTV ve emlak vergisi taksitleri',
+              title: L('Tarihleri otomatik ekle'),
+              sub: L('Araç muayenesi, MTV ve emlak vergisi taksitleri'),
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TurkeyCalendarPage())),
             ),
-            _label('Hatırlatmalar'),
+            _label(L('Hatırlatmalar')),
             _tile(
               icon: Icons.schedule_rounded,
-              title: 'Bildirim saati',
-              sub: 'Hatırlatmalar her gün ${Notifier.timeText}\'da gelir',
+              title: L('Bildirim saati'),
+              sub: L('Hatırlatmalar her gün {0}\'da gelir', [Notifier.timeText]),
               trailing: Text(Notifier.timeText, style: display(20)),
               onTap: _pickTime,
             ),
-            _label('Görünüm'),
+            _label(L('Görünüm')),
             for (final (m, t, i) in [
-              (ThemeMode.system, 'Telefonla aynı', Icons.brightness_auto_rounded),
-              (ThemeMode.light, 'Açık tema', Icons.light_mode_rounded),
-              (ThemeMode.dark, 'Koyu tema', Icons.dark_mode_rounded),
+              (ThemeMode.system, L('Telefonla aynı'), Icons.brightness_auto_rounded),
+              (ThemeMode.light, L('Açık tema'), Icons.light_mode_rounded),
+              (ThemeMode.dark, L('Koyu tema'), Icons.dark_mode_rounded),
             ])
               _tile(
                 icon: i,
@@ -227,16 +228,26 @@ class _SettingsPageState extends State<SettingsPage> {
                   if (mounted) setState(() {});
                 },
               ),
-            _label('Güvenlik'),
+            _label(L('Dil')),
+            _tile(
+              icon: Icons.translate_rounded,
+              title: 'Dil · Language · Язык · Sprache',
+              sub: langFollowsPhone ? '${L('Telefonla aynı')} · ${langNames[lang.value]}' : langNames[lang.value],
+              onTap: () async {
+                await pickLanguage(context);
+                if (mounted) setState(() {});
+              },
+            ),
+            _label(L('Güvenlik')),
             if (kIsWeb)
-              _tile(icon: Icons.lock_rounded, title: 'Uygulama kilidi', sub: 'Telefon uygulamasında kullanılabilir')
+              _tile(icon: Icons.lock_rounded, title: L('Uygulama kilidi'), sub: L('Telefon uygulamasında kullanılabilir'))
             else
               ValueListenableBuilder<bool>(
                 valueListenable: lockEnabled,
                 builder: (_, on, __) => _tile(
                   icon: Icons.lock_rounded,
-                  title: 'Uygulama kilidi',
-                  sub: 'Açarken Face ID, parmak izi ya da telefon şifresi',
+                  title: L('Uygulama kilidi'),
+                  sub: L('Açarken Face ID, parmak izi ya da telefon şifresi'),
                   trailing: Switch(
                     value: on,
                     onChanged: (v) async {
@@ -246,24 +257,24 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ),
               ),
-            _label('Yedekleme'),
+            _label(L('Yedekleme')),
             _tile(
               icon: Icons.ios_share_rounded,
-              title: 'Yedek dosyası kaydet',
-              sub: 'Kayıtlar ve belge fotoğrafları, şifreyle kilitli tek dosya. iCloud Drive, Google Drive ya da WhatsApp\'a kaydet.',
+              title: L('Yedek dosyası kaydet'),
+              sub: L('Kayıtlar ve belge fotoğrafları, şifreyle kilitli tek dosya. iCloud Drive, Google Drive ya da WhatsApp\'a kaydet.'),
               onTap: _shareFile,
             ),
-            _tile(icon: Icons.file_open_rounded, title: 'Yedekten geri yükle', sub: 'Yeni telefonda .vakitbil yedek dosyanı seç', onTap: _importFile),
-            _label('Destek'),
-            _tile(icon: Icons.bug_report_rounded, title: 'Sorun bildir', sub: 'Bir hata mı gördün? Bize yaz, düzeltelim.', onTap: () => _mail('Vakitbil - Sorun bildirimi')),
-            _tile(icon: Icons.lightbulb_rounded, title: 'Öneri gönder', sub: 'Eklenmesini istediğin bir şey var mı?', onTap: () => _mail('Vakitbil - Öneri')),
-            _label('Hakkında'),
-            _tile(icon: Icons.shield_moon_rounded, title: 'Gizlilik politikası', sub: 'Kayıtların sadece bu cihazda tutulur. Kart numarası, şifre istenmez.', onTap: () => _open(privacyUrl)),
-            _tile(icon: Icons.gavel_rounded, title: 'KVKK aydınlatma metni', onTap: () => _open(kvkkUrl)),
-            _tile(icon: Icons.description_rounded, title: 'Kullanım ve abonelik şartları', onTap: () => _open(termsUrl)),
+            _tile(icon: Icons.file_open_rounded, title: L('Yedekten geri yükle'), sub: L('Yeni telefonda .vakitbil yedek dosyanı seç'), onTap: _importFile),
+            _label(L('Destek')),
+            _tile(icon: Icons.bug_report_rounded, title: L('Sorun bildir'), sub: L('Bir hata mı gördün? Bize yaz, düzeltelim.'), onTap: () => _mail(L('Vakitbil - Sorun bildirimi'))),
+            _tile(icon: Icons.lightbulb_rounded, title: L('Öneri gönder'), sub: L('Eklenmesini istediğin bir şey var mı?'), onTap: () => _mail(L('Vakitbil - Öneri'))),
+            _label(L('Hakkında')),
+            _tile(icon: Icons.shield_moon_rounded, title: L('Gizlilik politikası'), sub: L('Kayıtların sadece bu cihazda tutulur. Kart numarası, şifre istenmez.'), onTap: () => _open(privacyUrl)),
+            _tile(icon: Icons.gavel_rounded, title: L('KVKK aydınlatma metni'), onTap: () => _open(kvkkUrl)),
+            _tile(icon: Icons.description_rounded, title: L('Kullanım ve abonelik şartları'), onTap: () => _open(termsUrl)),
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Center(child: Text('$appName · sürüm $appVersion', style: TextStyle(color: C.muted, fontSize: 12))),
+              child: Center(child: Text(L('{0} · sürüm {1}', [appName, appVersion]), style: TextStyle(color: C.muted, fontSize: 12))),
             ),
           ],
         ),
@@ -305,7 +316,7 @@ class _TurkeyCalendarPageState extends State<TurkeyCalendarPage> {
       initialDate: registration ?? DateTime(now.year - 3, now.month, now.day),
       firstDate: DateTime(1980),
       lastDate: now,
-      helpText: 'İlk tescil tarihi (ruhsatta yazar)',
+      helpText: L('İlk tescil tarihi (ruhsatta yazar)'),
     );
     if (d != null) setState(() => registration = d);
   }
@@ -315,20 +326,20 @@ class _TurkeyCalendarPageState extends State<TurkeyCalendarPage> {
     final list = <Item>[];
     if (wantInspection) {
       if (registration == null) {
-        _toast('Muayene için ilk tescil tarihini seç.');
+        _toast(L('Muayene için ilk tescil tarihini seç.'));
         return;
       }
-      list.add(Item(id: _id(), kind: Kind.belge, title: 'Araç muayenesi', note: p, date: nextInspection(registration!, commercial: commercial)));
+      list.add(Item(id: _id(), kind: Kind.belge, title: L('Araç muayenesi'), note: p, date: nextInspection(registration!, commercial: commercial)));
     }
     if (wantMtv) list.addAll(mtvItems(p, _id));
     if (wantProperty) list.addAll(propertyTaxItems(home.text.trim(), _id));
     if (list.isEmpty) {
-      _toast('En az bir seçenek işaretle.');
+      _toast(L('En az bir seçenek işaretle.'));
       return;
     }
     final n = await store.addMany(list);
     if (!mounted) return;
-    _toast(n == 0 ? 'Bu tarihler zaten ekli.' : '$n tarih eklendi, hatırlatmalar kuruldu.');
+    _toast(n == 0 ? L('Bu tarihler zaten ekli.') : L('{0} tarih eklendi, hatırlatmalar kuruldu.', [n]));
     Navigator.of(context).popUntil((r) => r.isFirst);
   }
 
@@ -350,45 +361,45 @@ class _TurkeyCalendarPageState extends State<TurkeyCalendarPage> {
   Widget build(BuildContext context) {
     final preview = wantInspection && registration != null ? nextInspection(registration!, commercial: commercial) : null;
     return Scaffold(
-      appBar: AppBar(title: Text('Türkiye takvimi', style: display(24))),
+      appBar: AppBar(title: Text(L('Türkiye takvimi'), style: display(24))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
           children: [
-            Text('Bilmen gereken resmi tarihleri senin yerine hesaplayıp ekleyelim.', style: TextStyle(color: C.muted)),
+            Text(L('Bilmen gereken resmi tarihleri senin yerine hesaplayıp ekleyelim.'), style: TextStyle(color: C.muted)),
             const SizedBox(height: 16),
-            Text('ARACIN', style: GoogleFonts.manrope(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w800, color: C.muted)),
+            Text(L('ARACIN'), style: GoogleFonts.manrope(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w800, color: C.muted)),
             const SizedBox(height: 8),
-            TextField(controller: plate, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(hintText: 'Plaka (örn. 34 ABC 123)')),
+            TextField(controller: plate, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(hintText: L('Plaka (örn. 34 ABC 123)'))),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _pickReg,
               icon: const Icon(Icons.event_rounded),
               style: OutlinedButton.styleFrom(alignment: Alignment.centerLeft, backgroundColor: C.card),
-              label: Text(registration == null ? 'İlk tescil tarihi (ruhsatta yazar)' : 'İlk tescil: ${fmtDate(registration!)}'),
+              label: Text(registration == null ? L('İlk tescil tarihi (ruhsatta yazar)') : L('İlk tescil: {0}', [fmtDate(registration!)])),
             ),
             SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
               value: commercial,
               onChanged: (v) => setState(() => commercial = v),
-              title: Text('Ticari araç (taksi, kamyonet vb.)', style: TextStyle(color: C.ink, fontWeight: FontWeight.w700)),
+              title: Text(L('Ticari araç (taksi, kamyonet vb.)'), style: TextStyle(color: C.ink, fontWeight: FontWeight.w700)),
               activeColor: C.accent,
             ),
             const SizedBox(height: 4),
-            _check('Araç muayenesi',
-                preview == null ? 'Hususi otomobil: ilk 3 yıl, sonra 2 yılda bir' : 'Sıradaki muayene: ${fmtDate(preview)}', wantInspection, (v) => setState(() => wantInspection = v)),
-            _check('MTV taksitleri', 'Ocak sonu ve Temmuz sonu', wantMtv, (v) => setState(() => wantMtv = v)),
+            _check(L('Araç muayenesi'),
+                preview == null ? L('Hususi otomobil: ilk 3 yıl, sonra 2 yılda bir') : L('Sıradaki muayene: {0}', [fmtDate(preview)]), wantInspection, (v) => setState(() => wantInspection = v)),
+            _check(L('MTV taksitleri'), L('Ocak sonu ve Temmuz sonu'), wantMtv, (v) => setState(() => wantMtv = v)),
             const SizedBox(height: 10),
-            Text('EVİN', style: GoogleFonts.manrope(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w800, color: C.muted)),
+            Text(L('EVİN'), style: GoogleFonts.manrope(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w800, color: C.muted)),
             const SizedBox(height: 8),
-            _check('Emlak vergisi taksitleri', 'Mayıs sonu ve Kasım sonu (ev sahibiysen)', wantProperty, (v) => setState(() => wantProperty = v)),
+            _check(L('Emlak vergisi taksitleri'), L('Mayıs sonu ve Kasım sonu (ev sahibiysen)'), wantProperty, (v) => setState(() => wantProperty = v)),
             if (wantProperty)
-              TextField(controller: home, decoration: const InputDecoration(hintText: 'Not (örn. Kadıköy daire)')),
+              TextField(controller: home, decoration: InputDecoration(hintText: L('Not (örn. Kadıköy daire)'))),
             const SizedBox(height: 12),
-            Text('Tarihler genel kurallara göre hesaplanır. Aracının muayene tarihini TÜVTÜRK\'ten, vergi tarihlerini GİB\'den teyit et.',
+            Text(L('Tarihler genel kurallara göre hesaplanır. Aracının muayene tarihini TÜVTÜRK\'ten, vergi tarihlerini GİB\'den teyit et.'),
                 style: TextStyle(color: C.muted, fontSize: 12)),
             const SizedBox(height: 18),
-            FilledButton(onPressed: _add, child: const Text('Takvimime ekle')),
+            FilledButton(onPressed: _add, child: Text(L('Takvimime ekle'))),
           ],
         ),
       ),

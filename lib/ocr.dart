@@ -2,6 +2,7 @@
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
 import 'models.dart';
+import 'i18n.dart';
 
 class ScanResult {
   String? title;
@@ -68,25 +69,25 @@ ScanResult parseText(String text) {
 
   // Tür tahmini
   if (low.contains('zorunlu mali') || low.contains('trafik sigorta')) {
-    r..title = 'Trafik sigortası'..kind = Kind.belge;
+    r..title = L('Trafik sigortası')..kind = Kind.belge;
   } else if (low.contains('kasko')) {
-    r..title = 'Kasko'..kind = Kind.belge;
+    r..title = L('Kasko')..kind = Kind.belge;
   } else if (low.contains('dask') || low.contains('zorunlu deprem')) {
-    r..title = 'DASK (zorunlu deprem sigortası)'..kind = Kind.belge;
+    r..title = L('DASK (zorunlu deprem sigortası)')..kind = Kind.belge;
   } else if (low.contains('muayene') || low.contains('tüvtürk') || low.contains('tuvturk')) {
-    r..title = 'Araç muayenesi'..kind = Kind.belge;
+    r..title = L('Araç muayenesi')..kind = Kind.belge;
   } else if (low.contains('pasaport') || low.contains('passport')) {
-    r..title = 'Pasaport'..kind = Kind.belge;
+    r..title = L('Pasaport')..kind = Kind.belge;
   } else if (low.contains('sürücü belgesi') || low.contains('surucu belgesi') || low.contains('ehliyet')) {
-    r..title = 'Ehliyet'..kind = Kind.belge;
+    r..title = L('Ehliyet')..kind = Kind.belge;
   } else if (low.contains('konut sigorta')) {
-    r..title = 'Konut sigortası'..kind = Kind.belge;
+    r..title = L('Konut sigortası')..kind = Kind.belge;
   } else if (low.contains('son ödeme') || low.contains('son odeme') || low.contains('hesap özeti') || low.contains('ekstre')) {
-    r..title = 'Kredi kartı'..kind = Kind.kart;
+    r..title = L('Kredi kartı')..kind = Kind.kart;
   } else if (low.contains('garanti')) {
-    r..title = 'Garanti belgesi'..kind = Kind.garanti;
+    r..title = L('Garanti belgesi')..kind = Kind.garanti;
   } else if (low.contains('poliçe') || low.contains('police')) {
-    r..title = 'Sigorta poliçesi'..kind = Kind.belge;
+    r..title = L('Sigorta poliçesi')..kind = Kind.belge;
   }
 
   // Tarih: önce "bitiş / son ödeme / geçerlilik" geçen satır ve sonraki satır

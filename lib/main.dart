@@ -24,6 +24,7 @@ import 'settings_page.dart';
 import 'sms.dart';
 import 'store.dart';
 import 'turkey.dart';
+import 'i18n.dart';
 
 final store = Store();
 
@@ -53,7 +54,7 @@ Future<void> _start() async {
   ErrorWidget.builder = (d) => Material(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(16),
-          child: SelectableText('Ekran hatası:\n${d.exceptionAsString()}', style: TextStyle(fontSize: 12)),
+          child: SelectableText(L('Ekran hatası:\n{0}', [d.exceptionAsString()]), style: TextStyle(fontSize: 12)),
         ),
       );
   if (!kIsWeb) {
@@ -63,6 +64,7 @@ Future<void> _start() async {
   }
   try {
     await loadThemeMode();
+    await loadLang();
     await loadLockSetting();
     await entitlement.load();
     await Notifier.loadTime();
@@ -139,16 +141,24 @@ class _VakitbilAppState extends State<VakitbilApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     themeMode.addListener(_changed);
+    lang.addListener(_langChanged);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     themeMode.removeListener(_changed);
+    lang.removeListener(_langChanged);
     super.dispose();
   }
 
   void _changed() => setState(() {});
+
+  /// Dil değişince ekranlar yeni dille çizilir, bildirimler yeni dille yeniden kurulur
+  void _langChanged() {
+    setState(() {});
+    store.refreshReminders();
+  }
 
   @override
   void didChangePlatformBrightness() => setState(() {});
@@ -176,11 +186,11 @@ class _VakitbilAppState extends State<VakitbilApp> with WidgetsBindingObserver {
       scaffoldBackgroundColor: C.bg,
     );
     return MaterialApp(
-      key: ValueKey(dark),
+      key: ValueKey('$dark${lang.value}'),
       title: appName,
       debugShowCheckedModeBanner: false,
-      locale: Locale('tr'),
-      supportedLocales: [Locale('tr')],
+      locale: Locale(lang.value),
+      supportedLocales: [for (final l in langs) Locale(l)],
       localizationsDelegates: [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -238,12 +248,12 @@ class _VakitbilAppState extends State<VakitbilApp> with WidgetsBindingObserver {
 
 // ---------------------------------------------------------------- Simgeler ve renkler
 IconData iconFor(Item it) {
-  final t = trLower('${it.title} ${it.note}');
+  final t = trLower('${canonTr(it.title)} ${it.title} ${it.note}');
   bool has(List<String> w) => w.any(t.contains);
   if (it.kind == Kind.kart) return Icons.credit_card_rounded;
-  if (has(['trafik', 'kasko', 'muayene', 'mtv', 'plaka', 'araç', 'arac'])) return Icons.directions_car_rounded;
+  if (has(['trafik', 'kasko', 'muayene', 'mtv', 'plaka', 'araç', 'arac', 'car ', 'vehicle', 'авто', 'осаго', 'kfz', 'auto'])) return Icons.directions_car_rounded;
   if (has(['dask', 'konut', 'kira', 'aidat', 'internet', 'elektrik', 'doğalgaz', 'su fatura'])) return Icons.home_rounded;
-  if (has(['pasaport', 'ehliyet', 'kimlik'])) return Icons.badge_rounded;
+  if (has(['pasaport', 'ehliyet', 'kimlik', 'passport', 'licen', 'паспорт', 'права', 'reisepass', 'führerschein', 'ausweis', 'residence', 'ikamet', 'вид на жительство'])) return Icons.badge_rounded;
   if (has(['sağlık', 'saglik', 'ilaç', 'ilac', 'aşı', 'asi'])) return Icons.favorite_rounded;
   if (has(['netflix', 'spotify', 'youtube', 'disney', 'exxen', 'blutv', 'prime'])) return Icons.play_circle_fill_rounded;
   if (has(['telefon', 'gsm', 'hat'])) return Icons.smartphone_rounded;
@@ -274,11 +284,7 @@ Color urgency(int? days) {
   return C.green;
 }
 
-final _weekdays = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
-String todayText() {
-  final d = DateTime.now();
-  return '${d.day} ${trMonths[d.month - 1]} ${_weekdays[d.weekday - 1]}';
-}
+String todayText() => todayTextL(DateTime.now());
 
 Future<void> openEditor(BuildContext context, {Item? item, Kind? kind}) async {
   if (item == null && !entitlement.active) {
@@ -314,15 +320,15 @@ class _ShellState extends State<Shell> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               onPressed: () => openEditor(context, kind: tab == 1 ? Kind.kart : null),
               icon: Icon(Icons.add_rounded),
-              label: Text('Ekle', style: GoogleFonts.manrope(fontWeight: FontWeight.w800)),
+              label: Text(L('Ekle'), style: GoogleFonts.manrope(fontWeight: FontWeight.w800)),
             ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() => tab = i),
         destinations: [
-          NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today_rounded), label: 'Ana sayfa'),
-          NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), selectedIcon: Icon(Icons.account_balance_wallet_rounded), label: 'Ödemeler'),
-          NavigationDestination(icon: Icon(Icons.shield_outlined), selectedIcon: Icon(Icons.shield_rounded), label: 'SMS Kontrol'),
+          NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today_rounded), label: L('Ana sayfa')),
+          NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), selectedIcon: Icon(Icons.account_balance_wallet_rounded), label: L('Ödemeler')),
+          NavigationDestination(icon: Icon(Icons.shield_outlined), selectedIcon: Icon(Icons.shield_rounded), label: L('SMS Kontrol')),
         ],
       ),
     );
@@ -355,7 +361,7 @@ class SettingsButton extends StatelessWidget {
   SettingsButton({super.key});
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: 'Ayarlar',
+        tooltip: L('Ayarlar'),
         icon: Icon(Icons.settings_rounded, color: C.ink),
         style: IconButton.styleFrom(backgroundColor: C.card, side: BorderSide(color: C.line)),
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsPage())),
@@ -374,7 +380,7 @@ class ThemeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: 'Tema',
+        tooltip: L('Tema'),
         icon: Icon(_icon, color: C.ink),
         style: IconButton.styleFrom(backgroundColor: C.card, side: BorderSide(color: C.line)),
         onPressed: () => showModalBottomSheet(
@@ -385,12 +391,12 @@ class ThemeButton extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('Görünüm', style: display(22)),
+                Text(L('Görünüm'), style: display(22)),
                 SizedBox(height: 12),
                 for (final (m, t, i) in [
-                  (ThemeMode.system, 'Telefonla aynı', Icons.brightness_auto_rounded),
-                  (ThemeMode.light, 'Açık tema', Icons.light_mode_rounded),
-                  (ThemeMode.dark, 'Koyu tema', Icons.dark_mode_rounded),
+                  (ThemeMode.system, L('Telefonla aynı'), Icons.brightness_auto_rounded),
+                  (ThemeMode.light, L('Açık tema'), Icons.light_mode_rounded),
+                  (ThemeMode.dark, L('Koyu tema'), Icons.dark_mode_rounded),
                 ])
                   Padding(
                     padding: EdgeInsets.only(bottom: 8),
@@ -415,6 +421,41 @@ class ThemeButton extends StatelessWidget {
         ),
       );
 }
+
+/// Dil seçimi: Telefonla aynı / Türkçe / English / Русский / Deutsch
+Future<void> pickLanguage(BuildContext context) => showModalBottomSheet(
+      context: context,
+      backgroundColor: C.card,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(L('Dil'), style: display(22)),
+            SizedBox(height: 12),
+            for (final code in <String?>[null, ...langs])
+              Padding(
+                padding: EdgeInsets.only(bottom: 8),
+                child: Material(
+                  color: (code == null ? langFollowsPhone : (!langFollowsPhone && lang.value == code)) ? C.accent.withValues(alpha: 0.14) : C.card2,
+                  borderRadius: BorderRadius.circular(14),
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    leading: Icon(code == null ? Icons.smartphone_rounded : Icons.translate_rounded, color: C.accent),
+                    title: Text(code == null ? '${L('Telefonla aynı')} · ${langNames[phoneLang()]}' : langNames[code]!,
+                        style: TextStyle(fontWeight: FontWeight.w700, color: C.ink)),
+                    trailing: (code == null ? langFollowsPhone : (!langFollowsPhone && lang.value == code)) ? Icon(Icons.check_circle_rounded, color: C.accent) : null,
+                    onTap: () {
+                      Navigator.of(ctx).pop();
+                      setLang(code);
+                    },
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
 
 class SectionTitle extends StatelessWidget {
   SectionTitle(this.text, {super.key, this.trailing});
@@ -473,9 +514,9 @@ class _HomePageState extends State<HomePage> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Row(children: [
-                Expanded(child: StatTile(value: fmtMoney(monthPay), label: '31 gün içinde ödenecek', icon: Icons.payments_rounded)),
+                Expanded(child: StatTile(value: fmtMoney(monthPay), label: L('31 gün içinde ödenecek'), icon: Icons.payments_rounded)),
                 SizedBox(width: 10),
-                Expanded(child: StatTile(value: '${all.length}', label: 'Kayıtlı belge ve ödeme', icon: Icons.folder_rounded)),
+                Expanded(child: StatTile(value: '${all.length}', label: L('Kayıtlı belge ve ödeme'), icon: Icons.folder_rounded)),
               ]),
             ),
             if (all.isEmpty) ...[
@@ -486,10 +527,10 @@ class _HomePageState extends State<HomePage> {
                   child: AspectRatio(aspectRatio: 900 / 505, child: Image.asset('assets/img/empty.jpg', fit: BoxFit.cover)),
                 ),
               ),
-              SectionTitle('Başlayalım'),
+              SectionTitle(L('Başlayalım')),
               _onboarding(),
             ] else ...[
-              SectionTitle('Yaklaşanlar', trailing: Text('${list.length} kayıt', style: TextStyle(color: C.muted, fontWeight: FontWeight.w600))),
+              SectionTitle(L('Yaklaşanlar'), trailing: Text(L('{0} kayıt', [list.length]), style: TextStyle(color: C.muted, fontWeight: FontWeight.w600))),
               if (all.length >= 4)
                 Padding(
                   padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -498,7 +539,7 @@ class _HomePageState extends State<HomePage> {
                     onChanged: (v) => setState(() => query = v),
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Ara: plaka, banka, ürün…',
+                      hintText: L('Ara: plaka, banka, ürün…'),
                       prefixIcon: Icon(Icons.search_rounded, color: C.muted),
                       suffixIcon: query.isEmpty
                           ? null
@@ -518,7 +559,7 @@ class _HomePageState extends State<HomePage> {
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: 16),
                   children: [
-                    _chip('Hepsi', null),
+                    _chip(L('Hepsi'), null),
                     for (final k in Kind.values) _chip(k.label, k),
                   ],
                 ),
@@ -527,11 +568,11 @@ class _HomePageState extends State<HomePage> {
               if (list.isEmpty)
                 Padding(
                   padding: EdgeInsets.all(28),
-                  child: Center(child: Text(query.isEmpty ? 'Bu kategoride kayıt yok.' : '"$query" ile eşleşen kayıt yok.', style: TextStyle(color: C.muted))),
+                  child: Center(child: Text(query.isEmpty ? L('Bu kategoride kayıt yok.') : L('"{0}" ile eşleşen kayıt yok.', [query]), style: TextStyle(color: C.muted))),
                 ),
               for (final it in list) Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, 4), child: ItemCard(item: it)),
             ],
-            SectionTitle('Her şey'),
+            SectionTitle(L('Her şey')),
             Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: _grid(all)),
           ],
         );
@@ -553,7 +594,7 @@ class _HomePageState extends State<HomePage> {
             Text('$soon', style: display(56, color: Colors.white)),
             SizedBox(height: 6),
             Text(
-              soon == 0 ? 'Önümüzdeki 30 günde süresi dolan bir şey yok. İçin rahat olsun.' : 'kaydın süresi 30 gün içinde doluyor',
+              soon == 0 ? L('Önümüzdeki 30 günde süresi dolan bir şey yok. İçin rahat olsun.') : L('kaydın süresi 30 gün içinde doluyor'),
               style: GoogleFonts.manrope(color: Colors.white.withValues(alpha: 0.9), fontSize: 14, fontWeight: FontWeight.w600),
             ),
             if (week > 0) ...[
@@ -561,7 +602,7 @@ class _HomePageState extends State<HomePage> {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(99)),
-                child: Text('$week tanesi bu hafta', style: GoogleFonts.manrope(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                child: Text(L('{0} tanesi bu hafta', [week]), style: GoogleFonts.manrope(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
               ),
             ],
           ]),
@@ -625,22 +666,22 @@ class _HomePageState extends State<HomePage> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16),
       child: Column(children: [
-        step(Icons.directions_car_rounded, 'Aracının belgelerini ekle', 'Trafik sigortası, kasko, muayene', Kind.belge),
-        step(Icons.credit_card_rounded, 'Kart son ödeme günlerini ekle', 'Sadece banka ve gün; kart numarası istenmez', Kind.kart),
-        step(Icons.verified_user_rounded, 'Garanti belgelerini sakla', 'Telefon, beyaz eşya, elektronik', Kind.garanti),
-        step(Icons.autorenew_rounded, 'Aboneliklerini gir', 'Aylık toplamını gör', Kind.abonelik),
+        step(Icons.directions_car_rounded, L('Aracının belgelerini ekle'), L('Trafik sigortası, kasko, muayene'), Kind.belge),
+        step(Icons.credit_card_rounded, L('Kart son ödeme günlerini ekle'), L('Sadece banka ve gün; kart numarası istenmez'), Kind.kart),
+        step(Icons.verified_user_rounded, L('Garanti belgelerini sakla'), L('Telefon, beyaz eşya, elektronik'), Kind.garanti),
+        step(Icons.autorenew_rounded, L('Aboneliklerini gir'), L('Aylık toplamını gör'), Kind.abonelik),
       ]),
     );
   }
 
   Widget _grid(List<Item> all) {
     final cells = [
-      (Kind.belge, 'Belgeler'),
-      (Kind.garanti, 'Garantiler'),
-      (Kind.kart, 'Kartlar'),
-      (Kind.abonelik, 'Abonelikler'),
-      (Kind.cek, 'Çek / senet'),
-      (Kind.diger, 'Diğer'),
+      (Kind.belge, L('Belgeler')),
+      (Kind.garanti, L('Garantiler')),
+      (Kind.kart, L('Kartlar')),
+      (Kind.abonelik, L('Abonelikler')),
+      (Kind.cek, L('Çek / senet')),
+      (Kind.diger, L('Diğer')),
     ];
     return GridView.count(
       crossAxisCount: 3,
@@ -665,7 +706,7 @@ class _HomePageState extends State<HomePage> {
                 IconBox(icon: kindIcon(k), color: C.accent, size: 42),
                 SizedBox(height: 8),
                 Text(name, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-                Text('${all.where((e) => e.kind == k).length} kayıt', style: TextStyle(color: C.muted, fontSize: 11)),
+                Text(L('{0} kayıt', [all.where((e) => e.kind == k).length]), style: TextStyle(color: C.muted, fontSize: 11)),
               ]),
             ),
           ),
@@ -683,10 +724,10 @@ class TrialBanner extends StatelessWidget {
     final notStarted = !entitlement.trialStarted;
     final c = expired ? C.red : C.accent;
     final text = expired
-        ? 'Deneme bitti, hatırlatmalar durdu. Devam etmek için abone ol.'
+        ? L('Deneme bitti, hatırlatmalar durdu. Devam etmek için abone ol.')
         : notStarted
-            ? '${Entitlement.trialDays} gün ücretsiz denemeyi başlat'
-            : 'Ücretsiz deneme: ${entitlement.trialDaysLeft} gün kaldı';
+            ? L('{0} gün ücretsiz denemeyi başlat', [Entitlement.trialDays])
+            : L('Ücretsiz deneme: {0} gün kaldı', [entitlement.trialDaysLeft]);
     return Material(
       color: c.withValues(alpha: 0.10),
       borderRadius: BorderRadius.circular(14),
@@ -785,7 +826,7 @@ class ItemCard extends StatelessWidget {
                     if (d != null)
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Text(d < 0 ? '${-d}' : (d == 0 ? '!' : '$d'), style: display(28, color: c)),
-                        Text(d < 0 ? 'gün geçti' : (d == 0 ? 'bugün' : 'gün kaldı'), style: TextStyle(fontSize: 11, color: C.muted, fontWeight: FontWeight.w600)),
+                        Text(d < 0 ? L('gün geçti', [-d]) : (d == 0 ? L('bugün') : L('gün kaldı', [d])), style: TextStyle(fontSize: 11, color: C.muted, fontWeight: FontWeight.w600)),
                       ]),
                   ]),
                   SizedBox(height: 10),
@@ -821,21 +862,21 @@ class PaymentsPage extends StatelessWidget {
         return ListView(
           padding: EdgeInsets.only(bottom: 110),
           children: [
-            PageHeader(title: 'Ödemeler', sub: 'Kartlar, abonelikler, çekler'),
+            PageHeader(title: L('Ödemeler'), sub: L('Kartlar, abonelikler, çekler')),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Row(children: [
-                Expanded(child: StatTile(value: fmtMoney(total), label: 'Aylık abonelik', icon: Icons.autorenew_rounded)),
+                Expanded(child: StatTile(value: fmtMoney(total), label: L('Aylık abonelik'), icon: Icons.autorenew_rounded)),
                 SizedBox(width: 10),
-                Expanded(child: StatTile(value: fmtMoney(total * 12), label: 'Yıllık abonelik', icon: Icons.calendar_month_rounded)),
+                Expanded(child: StatTile(value: fmtMoney(total * 12), label: L('Yıllık abonelik'), icon: Icons.calendar_month_rounded)),
               ]),
             ),
             SizedBox(height: 10),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: StatTile(value: fmtMoney(cardTotal), label: 'Kart ekstreleri toplamı', icon: Icons.credit_card_rounded),
+              child: StatTile(value: fmtMoney(cardTotal), label: L('Kart ekstreleri toplamı'), icon: Icons.credit_card_rounded),
             ),
-            SectionTitle('Kartlar', trailing: TextButton.icon(onPressed: () => openEditor(context, kind: Kind.kart), icon: Icon(Icons.add_rounded, size: 18), label: Text('Kart ekle'))),
+            SectionTitle(L('Kartlar'), trailing: TextButton.icon(onPressed: () => openEditor(context, kind: Kind.kart), icon: Icon(Icons.add_rounded, size: 18), label: Text(L('Kart ekle')))),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Container(
@@ -844,23 +885,23 @@ class PaymentsPage extends StatelessWidget {
                 child: Row(children: [
                   Icon(Icons.lock_rounded, size: 18, color: C.accent),
                   SizedBox(width: 10),
-                  Expanded(child: Text('Kart numarası, CVV veya şifre asla istenmez. Sadece banka adı ve son ödeme günü tutulur.', style: TextStyle(fontSize: 12.5))),
+                  Expanded(child: Text(L('Kart numarası, CVV veya şifre asla istenmez. Sadece banka adı ve son ödeme günü tutulur.'), style: TextStyle(fontSize: 12.5))),
                 ]),
               ),
             ),
             SizedBox(height: 8),
-            if (cards.isEmpty) _Empty('Henüz kart eklenmedi.'),
+            if (cards.isEmpty) _Empty(L('Henüz kart eklenmedi.')),
             for (final c in cards) Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, 4), child: ItemCard(item: c)),
-            SectionTitle('Abonelikler', trailing: TextButton.icon(onPressed: () => openEditor(context, kind: Kind.abonelik), icon: Icon(Icons.add_rounded, size: 18), label: Text('Abonelik ekle'))),
-            if (subs.isEmpty) _Empty('Henüz abonelik eklenmedi.'),
+            SectionTitle(L('Abonelikler'), trailing: TextButton.icon(onPressed: () => openEditor(context, kind: Kind.abonelik), icon: Icon(Icons.add_rounded, size: 18), label: Text(L('Abonelik ekle')))),
+            if (subs.isEmpty) _Empty(L('Henüz abonelik eklenmedi.')),
             for (final s in subs) Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, 4), child: ItemCard(item: s)),
-            SectionTitle('Çek / senet', trailing: TextButton.icon(onPressed: () => openEditor(context, kind: Kind.cek), icon: Icon(Icons.add_rounded, size: 18), label: Text('Ekle'))),
+            SectionTitle(L('Çek / senet'), trailing: TextButton.icon(onPressed: () => openEditor(context, kind: Kind.cek), icon: Icon(Icons.add_rounded, size: 18), label: Text(L('Ekle')))),
             if (cheques.isEmpty)
-              _Empty('Çek, senet ya da taksit ödemesi yok.')
+              _Empty(L('Çek, senet ya da taksit ödemesi yok.'))
             else
               Padding(
                 padding: EdgeInsets.fromLTRB(16, 0, 16, 6),
-                child: Text('31 gün içinde: ${fmtMoney(chequeTotal)}', style: TextStyle(color: C.muted, fontWeight: FontWeight.w700)),
+                child: Text(L('31 gün içinde: {0}', [fmtMoney(chequeTotal)]), style: TextStyle(color: C.muted, fontWeight: FontWeight.w700)),
               ),
             for (final c in cheques) Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, 4), child: ItemCard(item: c)),
           ],
@@ -913,20 +954,20 @@ class _SmsPageState extends State<SmsPage> {
     return ListView(
       padding: EdgeInsets.only(bottom: 40),
       children: [
-        PageHeader(title: 'Bu SMS sahte mi?', sub: 'Dolandırıcılık kontrolü'),
+        PageHeader(title: L('Bu SMS sahte mi?'), sub: L('Dolandırıcılık kontrolü')),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Şüphelendiğin mesajı yapıştır. İçindeki linke tıklamadan kontrol edelim.', style: TextStyle(color: C.muted)),
+            Text(L('Şüphelendiğin mesajı yapıştır. İçindeki linke tıklamadan kontrol edelim.'), style: TextStyle(color: C.muted)),
             SizedBox(height: 12),
             TextField(
               controller: ctl,
               minLines: 5,
               maxLines: 9,
               decoration: InputDecoration(
-                hintText: 'Mesajı buraya yapıştır',
+                hintText: L('Mesajı buraya yapıştır'),
                 suffixIcon: IconButton(
-                  tooltip: 'Yapıştır',
+                  tooltip: L('Yapıştır'),
                   icon: Icon(Icons.content_paste_rounded),
                   onPressed: () async {
                     final d = await Clipboard.getData('text/plain');
@@ -937,12 +978,12 @@ class _SmsPageState extends State<SmsPage> {
             ),
             SizedBox(height: 10),
             Row(children: [
-              Expanded(child: OutlinedButton(onPressed: () => setState(() { ctl.text = _samples[0]; v = null; }), child: Text('Örnek: sahte icra'))),
+              Expanded(child: OutlinedButton(onPressed: () => setState(() { ctl.text = _samples[0]; v = null; }), child: Text(L('Örnek: sahte icra')))),
               SizedBox(width: 8),
-              Expanded(child: OutlinedButton(onPressed: () => setState(() { ctl.text = _samples[1]; v = null; }), child: Text('Örnek: kargo'))),
+              Expanded(child: OutlinedButton(onPressed: () => setState(() { ctl.text = _samples[1]; v = null; }), child: Text(L('Örnek: kargo')))),
             ]),
             SizedBox(height: 10),
-            FilledButton.icon(onPressed: _check, icon: Icon(Icons.search_rounded), label: Text('Kontrol et')),
+            FilledButton.icon(onPressed: _check, icon: Icon(Icons.search_rounded), label: Text(L('Kontrol et'))),
             SizedBox(height: 16),
             if (v != null) _result(v!),
           ]),
@@ -966,7 +1007,7 @@ class _SmsPageState extends State<SmsPage> {
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              v.risky ? 'Büyük ihtimalle dolandırıcılık' : (v.reasons.isEmpty ? 'Şüpheli bir işaret bulunmadı' : 'Dikkatli ol'),
+              v.risky ? L('Büyük ihtimalle dolandırıcılık') : (v.reasons.isEmpty ? L('Şüpheli bir işaret bulunmadı') : L('Dikkatli ol')),
               style: display(21, color: c),
             ),
           ),
@@ -984,8 +1025,8 @@ class _SmsPageState extends State<SmsPage> {
         SizedBox(height: 6),
         Text(
           v.risky
-              ? 'Linke tıklama, ödeme yapma, kod paylaşma. Borcun olup olmadığını e-Devlet\'ten kendin kontrol et.'
-              : 'Yine de emin değilsen linke tıklamak yerine kurumun kendi uygulamasından kontrol et.',
+              ? L('Linke tıklama, ödeme yapma, kod paylaşma. Borcun olup olmadığını e-Devlet\'ten kendin kontrol et.')
+              : L('Yine de emin değilsen linke tıklamak yerine kurumun kendi uygulamasından kontrol et.'),
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
         ),
       ]),
@@ -1064,10 +1105,10 @@ class _EditorPageState extends State<EditorPage> {
       });
       final found = r.date != null || r.day != null;
       _toast(found
-          ? 'Okundu: ${r.title ?? 'belge'}${r.date != null ? ' · ${fmtDate(r.date!)}' : ''}. Kontrol edip kaydet.'
-          : 'Tarih okunamadı. Tarihi elle seçebilirsin.');
+          ? L('Okundu: {0}. Kontrol edip kaydet.', ['${r.title ?? L('belge')}${r.date != null ? ' · ${fmtDate(r.date!)}' : ''}'])
+          : L('Tarih okunamadı. Tarihi elle seçebilirsin.'));
     } catch (_) {
-      if (mounted) _toast('Fotoğraf okunamadı. Bilgileri elle girebilirsin.');
+      if (mounted) _toast(L('Fotoğraf okunamadı. Bilgileri elle girebilirsin.'));
     } finally {
       if (mounted) setState(() => scanning = false);
     }
@@ -1080,15 +1121,15 @@ class _EditorPageState extends State<EditorPage> {
       initialDate: date ?? now.add(Duration(days: 30)),
       firstDate: DateTime(now.year - 2),
       lastDate: DateTime(now.year + 15),
-      helpText: 'Son günü seç',
+      helpText: L('Son günü seç'),
     );
     if (d != null) setState(() => date = d);
   }
 
   Future<void> _save() async {
-    if (title.text.trim().isEmpty) return _toast('Bir başlık yaz (örneğin "Trafik sigortası").');
-    if (kind.monthly && day == null) return _toast('Ayın hangi günü olduğunu seç.');
-    if (!kind.monthly && date == null) return _toast('Son günü seç.');
+    if (title.text.trim().isEmpty) return _toast(L('Bir başlık yaz (örneğin "Trafik sigortası").'));
+    if (kind.monthly && day == null) return _toast(L('Ayın hangi günü olduğunu seç.'));
+    if (!kind.monthly && date == null) return _toast(L('Son günü seç.'));
     final it = Item(
       id: widget.item?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
       kind: kind,
@@ -1106,13 +1147,13 @@ class _EditorPageState extends State<EditorPage> {
   void _toast(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t), behavior: SnackBarBehavior.floating));
 
   Future<void> _addCalendar() async {
-    if (title.text.trim().isEmpty) return _toast('Önce bir başlık yaz.');
+    if (title.text.trim().isEmpty) return _toast(L('Önce bir başlık yaz.'));
     final it = Item(id: '', kind: kind, title: title.text.trim(), note: note.text.trim(), date: kind.monthly ? null : date, day: kind.monthly ? day : null,
         amount: double.tryParse(amount.text.replaceAll('.', '').replaceAll(',', '.').replaceAll('₺', '').trim()));
     try {
       await addToCalendar(it);
     } catch (_) {
-      _toast('Takvim açılamadı.');
+      _toast(L('Takvim açılamadı.'));
     }
   }
 
@@ -1127,7 +1168,7 @@ class _EditorPageState extends State<EditorPage> {
     final sugg = presets.where((p) => p.kind == kind).toList();
     return Scaffold(
       appBar: AppBar(
-        title: Text(editing ? 'Kaydı düzenle' : 'Yeni kayıt', style: display(22)),
+        title: Text(editing ? L('Kaydı düzenle') : L('Yeni kayıt'), style: display(22)),
         actions: [
           if (editing)
             TextButton(
@@ -1136,7 +1177,7 @@ class _EditorPageState extends State<EditorPage> {
                 await store.remove(widget.item!.id);
                 if (context.mounted) Navigator.of(context).pop();
               },
-              child: Text(confirmDelete ? 'Emin misin? Sil' : 'Sil', style: TextStyle(color: C.red, fontWeight: FontWeight.w800)),
+              child: Text(confirmDelete ? L('Emin misin? Sil') : L('Sil'), style: TextStyle(color: C.red, fontWeight: FontWeight.w800)),
             ),
         ],
       ),
@@ -1145,7 +1186,7 @@ class _EditorPageState extends State<EditorPage> {
           padding: EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
             _photoCard(),
-            _label('Ne ekliyorsun?'),
+            _label(L('Ne ekliyorsun?')),
             GridView.count(
               crossAxisCount: 3,
               shrinkWrap: true,
@@ -1168,7 +1209,7 @@ class _EditorPageState extends State<EditorPage> {
                         Icon(kindIcon(k), color: kind == k ? C.onInk : C.accent, size: 22),
                         SizedBox(height: 6),
                         Text(
-                          k == Kind.kart ? 'Kart ödemesi' : k.label,
+                          k == Kind.kart ? L('Kart ödemesi') : k.label,
                           textAlign: TextAlign.center,
                           style: GoogleFonts.manrope(fontSize: 11, fontWeight: FontWeight.w800, color: kind == k ? C.onInk : C.ink),
                         ),
@@ -1177,27 +1218,27 @@ class _EditorPageState extends State<EditorPage> {
                   ),
               ],
             ),
-            _label('Başlık'),
-            TextField(controller: title, decoration: InputDecoration(hintText: 'Örn. Trafik sigortası')),
+            _label(L('Başlık')),
+            TextField(controller: title, decoration: InputDecoration(hintText: L('Örn. Trafik sigortası'))),
             if (sugg.isNotEmpty) ...[
               SizedBox(height: 8),
               Wrap(spacing: 6, runSpacing: 6, children: [
                 for (final p in sugg)
                   ActionChip(
-                    label: Text(p.title, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    label: Text(L(p.title), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                     backgroundColor: C.card,
                     side: BorderSide(color: C.line),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99)),
-                    onPressed: () => setState(() => title.text = p.title),
+                    onPressed: () => setState(() => title.text = L(p.title)),
                   ),
               ]),
             ],
-            _label(kind.monthly ? 'Her ay hangi gün?' : 'Son gün'),
+            _label(kind.monthly ? L('Her ay hangi gün?') : L('Son gün')),
             if (kind.monthly)
               DropdownButtonFormField<int>(
                 value: day,
-                hint: Text('Gün seç'),
-                items: [for (var i = 1; i <= 31; i++) DropdownMenuItem(value: i, child: Text('Ayın $i. günü'))],
+                hint: Text(L('Gün seç')),
+                items: [for (var i = 1; i <= 31; i++) DropdownMenuItem(value: i, child: Text(L('Ayın {0}. günü', [i])))],
                 onChanged: (v) => setState(() => day = v),
               )
             else
@@ -1205,23 +1246,23 @@ class _EditorPageState extends State<EditorPage> {
                 onPressed: _pickDate,
                 icon: Icon(Icons.event_rounded),
                 style: OutlinedButton.styleFrom(alignment: Alignment.centerLeft, backgroundColor: C.card),
-                label: Text(date == null ? 'Tarih seç' : fmtDate(date!)),
+                label: Text(date == null ? L('Tarih seç') : fmtDate(date!)),
               ),
-            _label('Not'),
+            _label(L('Not')),
             TextField(
               controller: note,
               decoration: InputDecoration(
                   hintText: switch (kind) {
-                Kind.kart => 'Banka ve son 4 hane, örn. Akbank 4821',
-                Kind.cek => 'Kime / kimden, çek ya da senet no',
-                _ => 'Örn. plaka, ürün, kişi',
+                Kind.kart => L('Banka ve son 4 hane, örn. Akbank 4821'),
+                Kind.cek => L('Kime / kimden, çek ya da senet no'),
+                _ => L('Örn. plaka, ürün, kişi'),
               }),
             ),
-            _label(kind == Kind.kart ? 'Ekstre tutarı' : 'Tutar'),
+            _label(kind == Kind.kart ? L('Ekstre tutarı') : L('Tutar')),
             TextField(
               controller: amount,
               keyboardType: TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(hintText: 'İsteğe bağlı', prefixText: '₺ '),
+              decoration: InputDecoration(hintText: L('İsteğe bağlı'), prefixText: '₺ '),
             ),
             SizedBox(height: 14),
             Container(
@@ -1232,7 +1273,7 @@ class _EditorPageState extends State<EditorPage> {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Hatırlatma: ${kind.reminderText} (${Notifier.timeText}).',
+                    L('Hatırlatma: {0} ({1}).', [kind.reminderText, Notifier.timeText]),
                     style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -1253,11 +1294,11 @@ class _EditorPageState extends State<EditorPage> {
                 onPressed: _addCalendar,
                 icon: Icon(Icons.event_available_rounded, color: C.accent),
                 style: OutlinedButton.styleFrom(backgroundColor: C.card),
-                label: Text('Telefonun takvimine de ekle'),
+                label: Text(L('Telefonun takvimine de ekle')),
               ),
             ],
             SizedBox(height: 20),
-            FilledButton(onPressed: scanning ? null : _save, child: Text('Kaydet')),
+            FilledButton(onPressed: scanning ? null : _save, child: Text(L('Kaydet'))),
           ],
         ),
       ),
@@ -1273,7 +1314,7 @@ class _EditorPageState extends State<EditorPage> {
           Icon(Icons.info_outline_rounded, color: C.accent),
           SizedBox(width: 10),
           Expanded(
-            child: Text('Web deneme sürümü. Fotoğraftan otomatik okuma ve bildirimler telefon uygulamasında çalışır.',
+            child: Text(L('Web deneme sürümü. Fotoğraftan otomatik okuma ve bildirimler telefon uygulamasında çalışır.'),
                 style: TextStyle(fontSize: 12.5)),
           ),
         ]),
@@ -1293,7 +1334,7 @@ class _EditorPageState extends State<EditorPage> {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(Icons.document_scanner_rounded, size: 36, color: C.accent),
               SizedBox(height: 6),
-              Text('Fotoğrafını çek, tarihi biz okuyalım', style: TextStyle(fontWeight: FontWeight.w700)),
+              Text(L('Fotoğrafını çek, tarihi biz okuyalım'), style: TextStyle(fontWeight: FontWeight.w700)),
             ]),
           ),
         Padding(
@@ -1302,14 +1343,14 @@ class _EditorPageState extends State<EditorPage> {
               ? Row(children: [
                   SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
                   SizedBox(width: 12),
-                  Text('Belge okunuyor…'),
+                  Text(L('Belge okunuyor…')),
                 ])
               : Row(children: [
                   Expanded(
                     child: FilledButton.icon(
                       onPressed: () => _takePhoto(ImageSource.camera),
                       icon: Icon(Icons.photo_camera_rounded),
-                      label: Text('Fotoğraf çek'),
+                      label: Text(L('Fotoğraf çek')),
                     ),
                   ),
                   SizedBox(width: 8),
@@ -1317,7 +1358,7 @@ class _EditorPageState extends State<EditorPage> {
                     child: OutlinedButton.icon(
                       onPressed: () => _takePhoto(ImageSource.gallery),
                       icon: Icon(Icons.photo_library_rounded),
-                      label: Text('Galeri'),
+                      label: Text(L('Galeri')),
                     ),
                   ),
                 ]),

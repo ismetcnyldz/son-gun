@@ -1,5 +1,6 @@
 // Türkiye'ye özel otomatik tarihler ve yenileme bağlantıları
 import 'models.dart';
+import 'i18n.dart';
 
 /// Araç muayenesi: hususi otomobilde ilk muayene tescilden 3 yıl sonra, sonra 2 yılda bir.
 /// Ticari araçta her yıl. (Genel kural; araç türüne göre farklılık olabilir.)
@@ -23,14 +24,14 @@ DateTime nextYearly(int month, int day, {DateTime? now}) {
 
 /// Motorlu Taşıtlar Vergisi: 1. taksit Ocak sonu, 2. taksit Temmuz sonu
 List<Item> mtvItems(String plate, String Function() newId) => [
-      Item(id: newId(), kind: Kind.belge, title: 'MTV 1. taksit', note: plate, date: nextYearly(1, 31)),
-      Item(id: newId(), kind: Kind.belge, title: 'MTV 2. taksit', note: plate, date: nextYearly(7, 31)),
+      Item(id: newId(), kind: Kind.belge, title: L('MTV 1. taksit'), note: plate, date: nextYearly(1, 31)),
+      Item(id: newId(), kind: Kind.belge, title: L('MTV 2. taksit'), note: plate, date: nextYearly(7, 31)),
     ];
 
 /// Emlak vergisi: 1. taksit Mayıs sonu, 2. taksit Kasım sonu
 List<Item> propertyTaxItems(String note, String Function() newId) => [
-      Item(id: newId(), kind: Kind.belge, title: 'Emlak vergisi 1. taksit', note: note, date: nextYearly(5, 31)),
-      Item(id: newId(), kind: Kind.belge, title: 'Emlak vergisi 2. taksit', note: note, date: nextYearly(11, 30)),
+      Item(id: newId(), kind: Kind.belge, title: L('Emlak vergisi 1. taksit'), note: note, date: nextYearly(5, 31)),
+      Item(id: newId(), kind: Kind.belge, title: L('Emlak vergisi 2. taksit'), note: note, date: nextYearly(11, 30)),
     ];
 
 class RenewLink {
@@ -41,16 +42,17 @@ class RenewLink {
 
 /// Kaydın başlığına göre resmi yenileme / ödeme bağlantısı
 RenewLink? renewLinkFor(Item it) {
-  final t = trLower('${it.title} ${it.note}');
-  if (t.contains('muayene')) return const RenewLink('TÜVTÜRK randevusu al', 'https://www.tuvturk.com.tr');
-  if (t.contains('mtv') || t.contains('emlak vergisi')) return const RenewLink('Vergiyi öde (GİB)', 'https://dijital.gib.gov.tr');
+  final t = trLower('${canonTr(it.title)} ${it.title} ${it.note}');
+  if (t.contains('muayene')) return RenewLink(L('TÜVTÜRK randevusu al'), 'https://www.tuvturk.com.tr');
+  if (t.contains('mtv') || t.contains('emlak vergisi')) return RenewLink(L('Vergiyi öde (GİB)'), 'https://dijital.gib.gov.tr');
   if (t.contains('pasaport') || t.contains('kimlik') || t.contains('ehliyet')) {
-    return const RenewLink('Nüfus randevusu al', 'https://randevu.nvi.gov.tr');
+    return RenewLink(L('Nüfus randevusu al'), 'https://randevu.nvi.gov.tr');
   }
-  if (t.contains('dask') || t.contains('zorunlu deprem')) return const RenewLink('DASK poliçeni sorgula', 'https://www.dask.gov.tr');
+  if (t.contains('ikamet')) return RenewLink(L('İkamet iznini uzat (Göç İdaresi)'), 'https://e-ikamet.goc.gov.tr');
+  if (t.contains('dask') || t.contains('zorunlu deprem')) return RenewLink(L('DASK poliçeni sorgula'), 'https://www.dask.gov.tr');
   if (it.kind == Kind.abonelik) {
     for (final (k, url) in _manage) {
-      if (RegExp('(^|[^a-zçğıöşü0-9])${RegExp.escape(k)}(?![a-zçğıöşü])').hasMatch(t)) return RenewLink('Aboneliği yönet / iptal et', url);
+      if (RegExp('(^|[^a-zçğıöşü0-9])${RegExp.escape(k)}(?![a-zçğıöşü])').hasMatch(t)) return RenewLink(L('Aboneliği yönet / iptal et'), url);
     }
   }
   return null;

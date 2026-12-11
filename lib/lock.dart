@@ -5,6 +5,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'main.dart';
+import 'i18n.dart';
 
 final lockEnabled = ValueNotifier<bool>(false);
 
@@ -16,13 +17,13 @@ Future<void> loadLockSetting() async {
 
 /// Kilidi açıp kapatır. Açmadan önce kullanıcının doğrulama yapabildiğini kontrol eder.
 Future<String?> setLockEnabled(bool on) async {
-  if (kIsWeb) return 'Kilit web sürümünde yok.';
+  if (kIsWeb) return L('Kilit web sürümünde yok.');
   if (on) {
     final auth = LocalAuthentication();
     final can = await auth.isDeviceSupported();
-    if (!can) return 'Bu telefonda ekran kilidi, parmak izi ya da Face ID ayarlı değil.';
+    if (!can) return L('Bu telefonda ekran kilidi, parmak izi ya da Face ID ayarlı değil.');
     final ok = await _authenticate();
-    if (!ok) return 'Doğrulama yapılmadı.';
+    if (!ok) return L('Doğrulama yapılmadı.');
   }
   lockEnabled.value = on;
   final p = await SharedPreferences.getInstance();
@@ -33,7 +34,7 @@ Future<String?> setLockEnabled(bool on) async {
 Future<bool> _authenticate() async {
   try {
     return await LocalAuthentication().authenticate(
-      localizedReason: 'Vakitbil\'i açmak için kimliğini doğrula',
+      localizedReason: L('Vakitbil\'i açmak için kimliğini doğrula'),
       options: const AuthenticationOptions(stickyAuth: true, biometricOnly: false),
     );
   } catch (_) {
@@ -98,11 +99,11 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.lock_rounded, size: 56, color: C.accent),
               const SizedBox(height: 16),
-              Text('Vakitbil kilitli', style: display(28)),
+              Text(L('Vakitbil kilitli'), style: display(28)),
               const SizedBox(height: 8),
-              Text('Devam etmek için kimliğini doğrula.', style: TextStyle(color: C.muted)),
+              Text(L('Devam etmek için kimliğini doğrula.'), style: TextStyle(color: C.muted)),
               const SizedBox(height: 24),
-              FilledButton.icon(onPressed: _unlock, icon: const Icon(Icons.fingerprint_rounded), label: const Text('Kilidi aç')),
+              FilledButton.icon(onPressed: _unlock, icon: const Icon(Icons.fingerprint_rounded), label: Text(L('Kilidi aç'))),
             ]),
           ),
         ),

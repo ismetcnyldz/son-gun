@@ -1,5 +1,6 @@
 // Dolandırıcılık SMS kontrolü (kural tabanlı, internetsiz)
 import 'models.dart';
+import 'i18n.dart';
 
 class SmsVerdict {
   SmsVerdict(this.risky, this.reasons);
@@ -20,24 +21,24 @@ SmsVerdict checkSms(String text) {
     final host = l.replaceFirst(RegExp(r'^https?://'), '').split('/').first;
     final trusted = _trustedHosts.any((h) => host == h || host.endsWith('.$h'));
     if (!trusted) {
-      reasons.add('Link resmi ya da bilinen bir adrese gitmiyor: $host. Devlet kurumlarının adresi .gov.tr ile biter.');
+      reasons.add(L('Link resmi ya da bilinen bir adrese gitmiyor: {0}. Devlet kurumlarının adresi .gov.tr ile biter.', [host]));
       if (RegExp(r'e-?devlet|turkiye|icra|ptt|hgs|vergi|gib').hasMatch(host)) {
-        reasons.add('Adres, resmi bir kurumun adını taklit ediyor gibi görünüyor.');
+        reasons.add(L('Adres, resmi bir kurumun adını taklit ediyor gibi görünüyor.'));
       }
       break;
     }
   }
   if (RegExp(r'icra|dava|mahkeme|haciz|borcunuz|borç|borc|hgs|ceza|vergi').hasMatch(t)) {
-    reasons.add('İcra, dava, HGS veya vergi borcu gibi korkutucu bir konu kullanılıyor. Resmi kurumlar SMS ile ödeme linki göndermez.');
+    reasons.add(L('İcra, dava, HGS veya vergi borcu gibi korkutucu bir konu kullanılıyor. Resmi kurumlar SMS ile ödeme linki göndermez.'));
   }
   if (RegExp(r'24 saat|hemen|acil|son gün|bugün içinde|aksi halde|engellen').hasMatch(t)) {
-    reasons.add('Acele ettirmeye çalışıyor.');
+    reasons.add(L('Acele ettirmeye çalışıyor.'));
   }
   if (RegExp(r'ödeme|odeme|kart bilgi|şifre|sifre|doğrulama kodu|dogrulama kodu|iade').hasMatch(t)) {
-    reasons.add('Ödeme, kart bilgisi, şifre ya da kod istiyor.');
+    reasons.add(L('Ödeme, kart bilgisi, şifre ya da kod istiyor.'));
   }
   if (RegExp(r'kazandınız|kazandiniz|hediye|ödül|odul|çekiliş|cekilis').hasMatch(t)) {
-    reasons.add('Ödül veya hediye vaadi var.');
+    reasons.add(L('Ödül veya hediye vaadi var.'));
   }
   return SmsVerdict(reasons.length >= 2, reasons);
 }

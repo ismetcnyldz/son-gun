@@ -9,6 +9,7 @@ import 'billing.dart';
 import 'entitlement.dart';
 import 'main.dart';
 import 'models.dart';
+import 'i18n.dart';
 
 class PaywallPage extends StatefulWidget {
   const PaywallPage({super.key, this.firstRun = false});
@@ -35,12 +36,12 @@ class _PaywallPageState extends State<PaywallPage> {
         Navigator.of(context).pop(true);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text('Deneme başladı: ${Entitlement.trialDays} gün boyunca her şey açık.'),
+          content: Text(L('Deneme başladı: {0} gün boyunca her şey açık.', [Entitlement.trialDays])),
         ));
         return;
       }
       if (!Entitlement.billingReady) {
-        _toast('Abonelik, uygulama mağazada yayınlanınca açılacak.');
+        _toast(L('Abonelik, uygulama mağazada yayınlanınca açılacak.'));
         return;
       }
       final ok = await Billing.buy(yearly);
@@ -48,7 +49,7 @@ class _PaywallPageState extends State<PaywallPage> {
       if (!mounted) return;
       if (ok) {
         Navigator.of(context).pop(true);
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(behavior: SnackBarBehavior.floating, content: Text('Teşekkürler! Aboneliğin aktif.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(behavior: SnackBarBehavior.floating, content: Text(L('Teşekkürler! Aboneliğin aktif.'))));
       }
     } catch (e) {
       _toast('$e');
@@ -58,11 +59,11 @@ class _PaywallPageState extends State<PaywallPage> {
   }
 
   Future<void> _restore() async {
-    if (!Entitlement.billingReady) return _toast('Satın alımlar, uygulama mağazada yayınlanınca geri yüklenebilecek.');
+    if (!Entitlement.billingReady) return _toast(L('Satın alımlar, uygulama mağazada yayınlanınca geri yüklenebilecek.'));
     try {
       final ok = await Billing.restore();
       await store.refreshReminders();
-      _toast(ok ? 'Aboneliğin geri yüklendi.' : 'Bu hesapta aktif abonelik bulunamadı.');
+      _toast(ok ? L('Aboneliğin geri yüklendi.') : L('Bu hesapta aktif abonelik bulunamadı.'));
       if (ok && mounted) setState(() {});
     } catch (e) {
       _toast('$e');
@@ -137,7 +138,7 @@ class _PaywallPageState extends State<PaywallPage> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: IconButton(
-                    tooltip: 'Kapat',
+                    tooltip: L('Kapat'),
                     onPressed: () => Navigator.of(context).pop(false),
                     icon: Icon(Icons.close_rounded, color: C.muted),
                   ),
@@ -154,51 +155,50 @@ class _PaywallPageState extends State<PaywallPage> {
                     gradient: const LinearGradient(colors: [C.heroA, C.heroB], begin: Alignment.topLeft, end: Alignment.bottomRight),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(expired ? 'Deneme süren bitti' : started ? 'Deneme: ${entitlement.trialDaysLeft} gün kaldı' : 'İlk ay bizden', style: GoogleFonts.manrope(color: Colors.white70, fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1)),
+                    Text(expired ? L('Deneme süren bitti') : started ? L('Deneme: {0} gün kaldı', [entitlement.trialDaysLeft]) : L('İlk ay bizden'), style: GoogleFonts.manrope(color: Colors.white70, fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1)),
                     const SizedBox(height: 8),
-                    Text(expired ? 'Hatırlatmalar durdu. Devam etmek için abone ol.' : started ? 'Şimdi abone ol,\nhiçbir hatırlatmayı kaçırma.' : '${Entitlement.trialDays} gün ücretsiz,\nkart bilgisi gerekmez.',
+                    Text(expired ? L('Hatırlatmalar durdu. Devam etmek için abone ol.') : started ? L('Şimdi abone ol,\nhiçbir hatırlatmayı kaçırma.') : L('{0} gün ücretsiz,\nkart bilgisi gerekmez.', [Entitlement.trialDays]),
                         style: display(28, color: Colors.white)),
                   ]),
                 ),
                 const SizedBox(height: 20),
-                _feature(Icons.all_inclusive_rounded, 'Sınırsız belge, garanti ve ödeme'),
-                _feature(Icons.document_scanner_rounded, 'Fotoğraftan otomatik tarih okuma'),
-                _feature(Icons.notifications_active_rounded, '30, 7, 1 gün kala hatırlatmalar'),
-                _feature(Icons.auto_awesome_rounded, 'Türkiye takvimi: muayene, MTV, emlak vergisi'),
-                _feature(Icons.lock_rounded, 'Uygulama kilidi ve yedekleme'),
+                _feature(Icons.all_inclusive_rounded, L('Sınırsız belge, garanti ve ödeme')),
+                _feature(Icons.document_scanner_rounded, L('Fotoğraftan otomatik tarih okuma')),
+                _feature(Icons.notifications_active_rounded, L('30, 7, 1 gün kala hatırlatmalar')),
+                _feature(Icons.auto_awesome_rounded, L('Türkiye takvimi: muayene, MTV, emlak vergisi')),
+                _feature(Icons.lock_rounded, L('Uygulama kilidi ve yedekleme')),
                 const SizedBox(height: 8),
-                _plan(isYearly: true, title: 'Yıllık', price: _yearly, sub: 'Aylığa göre %33 daha ucuz', badge: 'En avantajlı'),
-                _plan(isYearly: false, title: 'Aylık', price: _monthly, sub: 'İstediğin zaman iptal et'),
+                _plan(isYearly: true, title: L('Yıllık'), price: _yearly, sub: L('Aylığa göre %33 daha ucuz'), badge: L('En avantajlı')),
+                _plan(isYearly: false, title: L('Aylık'), price: _monthly, sub: L('İstediğin zaman iptal et')),
                 const SizedBox(height: 6),
                 FilledButton(
                   onPressed: busy ? null : _start,
                   child: busy
                       ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: C.onAccent))
-                      : Text(started ? 'Abone ol · ${yearly ? '$_yearly / yıl' : '$_monthly / ay'}' : '${Entitlement.trialDays} gün ücretsiz başla'),
+                      : Text(started ? L('Abone ol · {0}', [yearly ? L('{0} / yıl', [_yearly]) : L('{0} / ay', [_monthly])]) : L('{0} gün ücretsiz başla', [Entitlement.trialDays])),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   started
-                      ? 'Abonelik, iptal edilmedikçe ${yearly ? 'yıllık $_yearly' : 'aylık $_monthly'} olarak otomatik yenilenir. '
-                          'Yenilemeden en az 24 saat önce App Store / Google Play hesap ayarlarından iptal edebilirsin. '
-                          'Abone olmasan da kayıtların silinmez.'
-                      : 'Deneme için kart ya da ödeme bilgisi istenmez. ${Entitlement.trialDays} gün sonra devam etmek istersen '
-                          '${yearly ? 'yıllık $_yearly' : 'aylık $_monthly'} ile abone olabilirsin. Abone olmasan da kayıtların silinmez.',
+                      ? L('Abonelik, iptal edilmedikçe {0} olarak otomatik yenilenir. Yenilemeden en az 24 saat önce App Store / Google Play hesap ayarlarından iptal edebilirsin. Abone olmasan da kayıtların silinmez.',
+                          [yearly ? L('yıllık {0}', [_yearly]) : L('aylık {0}', [_monthly])])
+                      : L('Deneme için kart ya da ödeme bilgisi istenmez. {0} gün sonra devam etmek istersen {1} ile abone olabilirsin. Abone olmasan da kayıtların silinmez.',
+                          [Entitlement.trialDays, yearly ? L('yıllık {0}', [_yearly]) : L('aylık {0}', [_monthly])]),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: C.muted, fontSize: 12, height: 1.4),
                 ),
                 if (!Entitlement.billingReady && !storeShots) ...[
                   const SizedBox(height: 8),
-                  Text('Test sürümü: şu an ödeme alınmaz.', textAlign: TextAlign.center, style: TextStyle(color: C.amber, fontSize: 12, fontWeight: FontWeight.w700)),
+                  Text(L('Test sürümü: şu an ödeme alınmaz.'), textAlign: TextAlign.center, style: TextStyle(color: C.amber, fontSize: 12, fontWeight: FontWeight.w700)),
                 ],
                 const SizedBox(height: 6),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  TextButton(onPressed: _restore, child: const Text('Satın alımları geri yükle')),
+                  TextButton(onPressed: _restore, child: Text(L('Satın alımları geri yükle'))),
                 ]),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  TextButton(onPressed: () => _open(termsUrl), child: Text('Kullanım şartları', style: TextStyle(color: C.muted, fontSize: 12))),
+                  TextButton(onPressed: () => _open(termsUrl), child: Text(L('Kullanım şartları'), style: TextStyle(color: C.muted, fontSize: 12))),
                   Text('·', style: TextStyle(color: C.muted)),
-                  TextButton(onPressed: () => _open(privacyUrl), child: Text('Gizlilik', style: TextStyle(color: C.muted, fontSize: 12))),
+                  TextButton(onPressed: () => _open(privacyUrl), child: Text(L('Gizlilik'), style: TextStyle(color: C.muted, fontSize: 12))),
                 ]),
               ],
             ),
@@ -216,16 +216,16 @@ class _PaywallPageState extends State<PaywallPage> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               ClipRRect(borderRadius: BorderRadius.circular(22), child: Image.asset('assets/img/paywall.jpg', width: 300)),
               const SizedBox(height: 18),
-              Text('Aboneliğin aktif', style: display(30)),
+              Text(L('Aboneliğin aktif'), style: display(30)),
               const SizedBox(height: 10),
-              Text('Bütün özellikler açık. Aboneliğini App Store ya da Google Play hesap ayarlarından yönetebilirsin.',
+              Text(L('Bütün özellikler açık. Aboneliğini App Store ya da Google Play hesap ayarlarından yönetebilirsin.'),
                   textAlign: TextAlign.center, style: TextStyle(color: C.muted, height: 1.4)),
               const SizedBox(height: 18),
               OutlinedButton(
                 onPressed: () => _open(defaultTargetPlatform == TargetPlatform.iOS
                     ? 'https://apps.apple.com/account/subscriptions'
                     : 'https://play.google.com/store/account/subscriptions'),
-                child: const Text('Aboneliği yönet'),
+                child: Text(L('Aboneliği yönet')),
               ),
             ]),
           ),

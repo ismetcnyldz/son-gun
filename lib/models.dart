@@ -1,5 +1,6 @@
 // Kayıt modeli ve tarih yardımcıları
 import 'dart:convert';
+import 'i18n.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 
@@ -23,12 +24,12 @@ enum Kind { belge, garanti, kart, abonelik, cek, diger }
 
 extension KindText on Kind {
   String get label => switch (this) {
-        Kind.belge => 'Belge',
-        Kind.garanti => 'Garanti',
-        Kind.kart => 'Kart son ödeme',
-        Kind.abonelik => 'Abonelik',
-        Kind.cek => 'Çek / senet',
-        Kind.diger => 'Diğer',
+        Kind.belge => L('Belge'),
+        Kind.garanti => L('Garanti'),
+        Kind.kart => L('Kart son ödeme'),
+        Kind.abonelik => L('Abonelik'),
+        Kind.cek => L('Çek / senet'),
+        Kind.diger => L('Diğer'),
       };
 
   String get short => switch (this) {
@@ -51,9 +52,9 @@ extension KindText on Kind {
       };
 
   String get reminderText => switch (this) {
-        Kind.kart || Kind.abonelik => '3 gün ve 1 gün kala, son gün sabahı',
-        Kind.cek => '7, 3 ve 1 gün kala, son gün sabahı',
-        _ => '30, 7 ve 1 gün kala, son gün sabahı',
+        Kind.kart || Kind.abonelik => L('3 gün ve 1 gün kala, son gün sabahı'),
+        Kind.cek => L('7, 3 ve 1 gün kala, son gün sabahı'),
+        _ => L('30, 7 ve 1 gün kala, son gün sabahı'),
       };
 }
 
@@ -138,7 +139,7 @@ const trMonths = [
   'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
 ];
 
-String fmtDate(DateTime d) => '${d.day} ${trMonths[d.month - 1]} ${d.year}';
+String fmtDate(DateTime d) => fmtDateL(d);
 
 String fmtMoney(double v) {
   final neg = v < 0;
@@ -176,6 +177,7 @@ const presets = <Preset>[
   Preset('Ehliyet', Kind.belge, 'Sağlık raporu yenileme'),
   Preset('Pasaport', Kind.belge, 'Kimin pasaportu'),
   Preset('Kimlik kartı', Kind.belge),
+  Preset('İkamet izni', Kind.belge, 'Kartın geçerlilik tarihi'),
   Preset('Kira sözleşmesi', Kind.belge),
   Preset('Telefon garantisi', Kind.garanti, 'Marka, IMEI'),
   Preset('Beyaz eşya garantisi', Kind.garanti, 'Ürün'),

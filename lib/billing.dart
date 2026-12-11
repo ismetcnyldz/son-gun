@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 import 'entitlement.dart';
+import 'i18n.dart';
 
 class Billing {
   static const _androidKey = String.fromEnvironment('RC_ANDROID_KEY');
@@ -41,26 +42,26 @@ class Billing {
 
   /// Satın al. true: abonelik aktif. false: vazgeçildi. Hata: mesaj fırlatır.
   static Future<bool> buy(bool yearly) async {
-    if (!ready) throw 'Ödeme sistemi henüz hazır değil.';
+    if (!ready) throw L('Ödeme sistemi henüz hazır değil.');
     if (offering == null) {
       try {
         offering = (await Purchases.getOfferings()).current;
       } catch (_) {}
     }
     final p = package(yearly);
-    if (p == null) throw 'Paketler yüklenemedi. İnternet bağlantını kontrol et.';
+    if (p == null) throw L('Paketler yüklenemedi. İnternet bağlantını kontrol et.');
     try {
       final info = await Purchases.purchasePackage(p);
       _apply(info);
       return entitlement.subscribed;
     } on PlatformException catch (e) {
       if (PurchasesErrorHelper.getErrorCode(e) == PurchasesErrorCode.purchaseCancelledError) return false;
-      throw e.message ?? 'Satın alma tamamlanamadı.';
+      throw e.message ?? L('Satın alma tamamlanamadı.');
     }
   }
 
   static Future<bool> restore() async {
-    if (!ready) throw 'Ödeme sistemi henüz hazır değil.';
+    if (!ready) throw L('Ödeme sistemi henüz hazır değil.');
     final info = await Purchases.restorePurchases();
     _apply(info);
     return entitlement.subscribed;

@@ -7,6 +7,7 @@ import 'entitlement.dart';
 import 'main.dart';
 import 'notify.dart';
 import 'paywall.dart';
+import 'i18n.dart';
 
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
@@ -40,31 +41,36 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final pages = [
       _Slide(
         art: _ArtCountdown(),
-        title: 'Son günü sen unut,\nVakitbil hatırlatır.',
-        text: 'Sigorta, muayene, pasaport, garanti, kart ödemesi… Hepsinin son günü tek yerde.',
+        title: L('Son günü sen unut,\nVakitbil hatırlatır.'),
+        text: L('Sigorta, muayene, pasaport, garanti, kart ödemesi… Hepsinin son günü tek yerde.'),
       ),
       _Slide(
         art: _ArtScan(),
-        title: 'Fotoğrafını çek,\ntarihi biz okuyalım.',
-        text: 'Poliçe, ekstre ya da garanti belgesi. Okuma telefonunun içinde yapılır, belgelerin hiçbir yere gönderilmez.',
+        title: L('Fotoğrafını çek,\ntarihi biz okuyalım.'),
+        text: L('Poliçe, ekstre ya da garanti belgesi. Okuma telefonunun içinde yapılır, belgelerin hiçbir yere gönderilmez.'),
       ),
       _Slide(
         art: _ArtBell(),
-        title: 'Zamanı gelince\nhatırlatalım.',
-        text: '30, 7 ve 1 gün kala, son gün sabahı bildirim gelir. Bunun için bildirim izni vermen yeterli.',
+        title: L('Zamanı gelince\nhatırlatalım.'),
+        text: L('30, 7 ve 1 gün kala, son gün sabahı bildirim gelir. Bunun için bildirim izni vermen yeterli.'),
       ),
     ];
     final last = page == pages.length - 1;
     return Scaffold(
       body: SafeArea(
         child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: Column(children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: last ? null : () => pc.animateToPage(pages.length - 1, duration: const Duration(milliseconds: 350), curve: Curves.easeOut),
-              child: Text(last ? '' : 'Atla', style: TextStyle(color: C.muted, fontWeight: FontWeight.w700)),
+          Row(children: [
+            TextButton.icon(
+              onPressed: () => pickLanguage(context),
+              icon: Icon(Icons.translate_rounded, size: 18, color: C.accent),
+              label: Text(langNames[lang.value]!, style: TextStyle(color: C.ink, fontWeight: FontWeight.w700)),
             ),
-          ),
+            const Spacer(),
+            TextButton(
+              onPressed: last ? null : () => pc.animateToPage(pages.length - 1, duration: const Duration(milliseconds: 350), curve: Curves.easeOut),
+              child: Text(last ? '' : L('Atla'), style: TextStyle(color: C.muted, fontWeight: FontWeight.w700)),
+            ),
+          ]),
           Expanded(
             child: PageView(
               controller: pc,
@@ -86,7 +92,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
             child: FilledButton(
               onPressed: last ? _finish : () => pc.nextPage(duration: const Duration(milliseconds: 350), curve: Curves.easeOut),
-              child: Text(last ? (kIsWeb ? 'Başla' : 'Bildirimlere izin ver ve başla') : 'Devam'),
+              child: Text(last ? (kIsWeb ? L('Başla') : L('Bildirimlere izin ver ve başla')) : L('Devam')),
             ),
           ),
         ]))),
@@ -131,10 +137,10 @@ class _ArtCountdown extends StatelessWidget {
     return SizedBox(
       width: 280,
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        row(Icons.credit_card_rounded, 'Kart son ödeme', '3', C.red),
-        row(Icons.directions_car_rounded, 'Trafik sigortası', '4', C.red),
-        row(Icons.directions_car_rounded, 'Araç muayenesi', '18', C.amber),
-        row(Icons.badge_rounded, 'Pasaport', '72', C.green),
+        row(Icons.credit_card_rounded, L('Kart son ödeme'), '3', C.red),
+        row(Icons.directions_car_rounded, L('Trafik sigortası'), '4', C.red),
+        row(Icons.directions_car_rounded, L('Araç muayenesi'), '18', C.amber),
+        row(Icons.badge_rounded, L('Pasaport'), '72', C.green),
       ]),
     );
   }
@@ -157,7 +163,7 @@ class _ArtScan extends StatelessWidget {
               Container(width: w, height: 7, decoration: BoxDecoration(color: const Color(0xFFD9D2C3), borderRadius: BorderRadius.circular(4))),
               const SizedBox(height: 8),
             ],
-            Text('BİTİŞ: 14.12.2026', style: GoogleFonts.manrope(fontWeight: FontWeight.w800, fontSize: 12, color: const Color(0xFF8A1C1C))),
+            Text(L('BİTİŞ: 14.12.2026'), style: GoogleFonts.manrope(fontWeight: FontWeight.w800, fontSize: 12, color: const Color(0xFF8A1C1C))),
           ]),
         ),
         Positioned.fill(
@@ -176,7 +182,7 @@ class _ArtScan extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(color: C.accent, borderRadius: BorderRadius.circular(99)),
-            child: Text('Okundu: 14 Aralık 2026', style: GoogleFonts.manrope(color: C.onAccent, fontWeight: FontWeight.w800, fontSize: 12)),
+            child: Text(L('Okundu: 14 Aralık 2026'), style: GoogleFonts.manrope(color: C.onAccent, fontWeight: FontWeight.w800, fontSize: 12)),
           ),
         ),
       ]);
@@ -205,8 +211,8 @@ class _ArtBell extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Trafik sigortası', style: TextStyle(fontWeight: FontWeight.w800, color: C.ink)),
-                  Text('7 gün kaldı · Son gün 12 Kasım', style: TextStyle(color: C.muted, fontSize: 12)),
+                  Text(L('Trafik sigortası'), style: TextStyle(fontWeight: FontWeight.w800, color: C.ink)),
+                  Text(L('7 gün kaldı · Son gün 12 Kasım'), style: TextStyle(color: C.muted, fontSize: 12)),
                 ]),
               ),
             ]),

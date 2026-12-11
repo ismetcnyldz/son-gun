@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import 'backup_crypto.dart';
 import 'main.dart' show store;
 import 'models.dart';
+import 'i18n.dart';
 
 export 'backup_crypto.dart' show WrongPassword, NotABackup, backupHint;
 
@@ -57,7 +58,7 @@ Future<int> shareBackupFile(String password, {String? hint}) async {
     final dir = await getTemporaryDirectory();
     final f = File('${dir.path}/$name');
     await f.writeAsBytes(bytes, flush: true);
-    await Share.shareXFiles([XFile(f.path, mimeType: 'application/octet-stream')], subject: 'Vakitbil yedeği');
+    await Share.shareXFiles([XFile(f.path, mimeType: 'application/octet-stream')], subject: L('Vakitbil yedeği'));
   }
   return (jsonDecode(plain)['photos'] as Map).length;
 }
