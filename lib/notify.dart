@@ -1,4 +1,5 @@
 // Telefon bildirimleri: son güne 30, 7, 1 gün kala ve son gün sabahı
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -79,31 +80,53 @@ class Notifier {
     await _plugin.cancelAll();
     if (!entitlement.active) return; // deneme / abonelik bitince hatırlatma yok
     final now = tz.TZDateTime.now(tz.local);
-    var id = 1;
+    // Önce bütün hatırlatmaları topla, en yakından uzağa sırala.
+    // iPhone en fazla 64 bekleyen bildirim tutar; en yakınlar kaybolmasın diye sıralı kuruyoruz.
+    final all = <(tz.TZDateTime, String, String)>[];
     for (final it in items) {
-      final due = it.nextDue();
-      if (due == null) continue;
-      final offsets = it.kind.offsets;
-      for (final off in offsets) {
-        final d = due.subtract(Duration(days: off));
-        final when = tz.TZDateTime(tz.local, d.year, d.month, d.day, hour, minute);
-        if (!when.isAfter(now)) continue;
-        final body = off == 0
-            ? L('Bugün son gün: {0}', [fmtDate(due)])
-            : L('{0} gün kaldı · Son gün {1}', [off, fmtDate(due)]);
-        try {
-          await _plugin.zonedSchedule(
-            id++,
-            it.title,
-            body,
-            when,
-            _details,
-            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-            uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-          );
-        } catch (_) {/* tek bildirim hatası diğerlerini durdurmasın */}
-        if (id > 400) return; // Android sınırının altında kal
+      final first = it.nextDue();
+      if (first == null) continue;
+      // Aylık ödemelerde uygulama açılmasa da sonraki 3 ay hatırlatılsın
+      final dues = it.kind.monthly && it.day != null
+          ? [for (var k = 0; k < 3; k++) monthDay(first.year, first.month + k, it.day!)]
+          : [first];
+      for (final due in dues) {
+        for (final off in it.kind.offsets) {
+          final d = due.subtract(Duration(days: off));
+          final when = tz.TZDateTime(tz.local, d.year, d.month, d.day, hour, minute);
+          if (!when.isAfter(now)) continue;
+          final body = off == 0
+              ? L('Bugün son gün: {0}', [fmtDate(due)])
+              : L('{0} gün kaldı · Son gün {1}', [off, fmtDate(due)]);
+          all.add((when, it.title, body));
+        }
       }
+    }
+    // Sadece denemedeyse: deneme bittikten sonraki hatırlatmalar kurulmasın, bitmeden 1 gün önce haber ver
+    if (!entitlement.subscribed && entitlement.trialStart != null) {
+      final end = entitlement.trialStart!.add(const Duration(days: Entitlement.trialDays));
+      final endTz = tz.TZDateTime(tz.local, end.year, end.month, end.day, hour, minute);
+      all.removeWhere((e) => !e.$1.isBefore(endTz));
+      final warn = endTz.subtract(const Duration(days: 1));
+      if (warn.isAfter(now)) {
+        all.add((warn, L('Ücretsiz denemen yarın bitiyor'), L('Hatırlatmalar durmasın diye uygulamadan abone olabilirsin.')));
+      }
+    }
+    all.sort((a, b) => a.$1.compareTo(b.$1));
+    final limit = defaultTargetPlatform == TargetPlatform.iOS ? 60 : 400;
+    var id = 1;
+    for (final (when, title, body) in all.take(limit)) {
+      try {
+        await _plugin.zonedSchedule(
+          id++,
+          title,
+          body,
+          when,
+          _details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        );
+      } catch (_) {/* tek bildirim hatası diğerlerini durdurmasın */}
     }
   }
 }

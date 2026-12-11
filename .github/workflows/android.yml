@@ -49,6 +49,13 @@ jobs:
           flutter pub get
           dart run flutter_launcher_icons -f tool/icons_android.yaml
 
+      - name: Çeviri kontrolü
+        run: python3 tool/i18n/check.py
+
+      - name: Kod kontrolü (uyarılar)
+        continue-on-error: true
+        run: flutter analyze --no-fatal-infos
+
       - name: Testler
         run: flutter test
 

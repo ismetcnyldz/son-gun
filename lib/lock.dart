@@ -9,6 +9,9 @@ import 'i18n.dart';
 
 final lockEnabled = ValueNotifier<bool>(false);
 
+/// Bu oturumda kilit açıldı mı? (Dil ya da tema değişince ekran yeniden kurulur, tekrar sormasın)
+bool _sessionUnlocked = false;
+
 Future<void> loadLockSetting() async {
   if (kIsWeb) return;
   final p = await SharedPreferences.getInstance();
@@ -24,6 +27,7 @@ Future<String?> setLockEnabled(bool on) async {
     if (!can) return L('Bu telefonda ekran kilidi, parmak izi ya da Face ID ayarlı değil.');
     final ok = await _authenticate();
     if (!ok) return L('Doğrulama yapılmadı.');
+    _sessionUnlocked = true;
   }
   lockEnabled.value = on;
   final p = await SharedPreferences.getInstance();
@@ -59,7 +63,7 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    unlocked = !lockEnabled.value;
+    unlocked = !lockEnabled.value || _sessionUnlocked;
     if (!unlocked) WidgetsBinding.instance.addPostFrameCallback((_) => _unlock());
   }
 
@@ -75,6 +79,7 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
     if (s == AppLifecycleState.paused) pausedAt = DateTime.now();
     if (s == AppLifecycleState.resumed && pausedAt != null && DateTime.now().difference(pausedAt!).inSeconds > 30) {
       pausedAt = null;
+      _sessionUnlocked = false;
       setState(() => unlocked = false);
       _unlock();
     }
@@ -85,6 +90,7 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
     busy = true;
     final ok = await _authenticate();
     busy = false;
+    if (ok) _sessionUnlocked = true;
     if (mounted && ok) setState(() => unlocked = true);
   }
 

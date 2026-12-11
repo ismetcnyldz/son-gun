@@ -436,4 +436,6 @@ const Map<String, List<String>> _tx = {
   'İkamet izni': ['Residence permit (ikamet)', 'ВНЖ (ikamet)', 'Aufenthaltserlaubnis (İkamet)'],
   'Kartın geçerlilik tarihi': ['Card expiry date', 'Срок действия карты', 'Gültig bis (Karte)'],
   'İkamet iznini uzat (Göç İdaresi)': ['Extend residence permit (Migration office)', 'Продлить ВНЖ (Göç İdaresi)', 'Aufenthalt verlängern (Migrationsamt)'],
+  'Ücretsiz denemen yarın bitiyor': ['Your free trial ends tomorrow', 'Пробный период заканчивается завтра', 'Deine Testzeit endet morgen'],
+  'Hatırlatmalar durmasın diye uygulamadan abone olabilirsin.': ['Subscribe in the app so your reminders keep coming.', 'Оформите подписку в приложении, чтобы напоминания не прекратились.', 'Abonniere in der App, damit deine Erinnerungen weiterlaufen.'],
 };
