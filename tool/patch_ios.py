@@ -21,6 +21,10 @@ for k, v in keys.items():
 # Yedek dosyalarını Dosyalar uygulamasında açabilmek için
 if "UISupportsDocumentBrowser" not in p:
     add += "\t<key>LSSupportsOpeningDocumentsInPlace</key>\n\t<true/>\n\t<key>UIFileSharingEnabled</key>\n\t<true/>\n"
+# Desteklenen diller (telefon dili Rusça/Almanca/İngilizce ise uygulama o dilde açılsın)
+if "CFBundleLocalizations" not in p:
+    add += "\t<key>CFBundleLocalizations</key>\n\t<array>\n" + "".join(f"\t\t<string>{l}</string>\n" for l in ["tr", "en", "ru", "de"]) + "\t</array>\n"
+p = re.sub(r"(<key>CFBundleDevelopmentRegion</key>\s*<string>)[^<]*(</string>)", r"\g<1>tr\g<2>", p)
 p = p.replace("</dict>\n</plist>", add + "</dict>\n</plist>")
 p = re.sub(r"(<key>CFBundleDisplayName</key>\s*<string>)[^<]*(</string>)", rf"\g<1>{APP_LABEL}\g<2>", p)
 plist.write_text(p, encoding="utf-8")
@@ -35,6 +39,8 @@ proj = pathlib.Path("ios/Runner.xcodeproj/project.pbxproj")
 if proj.exists():
     t = proj.read_text(encoding="utf-8")
     t = re.sub(r"IPHONEOS_DEPLOYMENT_TARGET = [\d.]+;", "IPHONEOS_DEPLOYMENT_TARGET = 15.5;", t)
+    # Sadece iPhone (iPad ekran görüntüsü istenmesin; iPad'de iPhone uygulaması olarak çalışır)
+    t = re.sub(r"TARGETED_DEVICE_FAMILY = \"?[\d,]+\"?;", "TARGETED_DEVICE_FAMILY = 1;", t)
     t = re.sub(r"PRODUCT_BUNDLE_IDENTIFIER = com\.yildiz\.sonGun(\.RunnerTests)?;", lambda m: f"PRODUCT_BUNDLE_IDENTIFIER = com.yildiz.vakitbil{m.group(1) or ''};", t)
     proj.write_text(t, encoding="utf-8")
 print("iOS ayarları uygulandı.")

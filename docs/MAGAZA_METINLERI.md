@@ -74,7 +74,7 @@ Trafik sigortası, muayene, garanti, kart ödemesi… Fotoğrafını çek, tarih
 ---
 
 ## Görseller (hazır)
-- iPhone 6.7" (1290×2796): 6 görsel, `store/ios/`
+- iPhone 6.9" (1320×2868): 6 görsel, `store/ios/` · iPhone 6.3" (1206×2622): `store/ios-6.3/` (JPEG, saydamlıksız)
 - Google Play telefon (1080×1920): 6 görsel, `store/play/`
 - Google Play öne çıkan görsel (1024×500): `store/play/feature-graphic.png`
 
@@ -86,7 +86,7 @@ Görseller her derlemede uygulamanın güncel hâlinden otomatik yeniden üretil
 - Gizlilik politikası: https://vakitbil.com/yasal/gizlilik.html
 - KVKK: https://vakitbil.com/yasal/kvkk.html
 - Kullanım şartları: https://vakitbil.com/yasal/sartlar.html
-(Alan adı alınınca kendi alan adına taşınacak. Sayfalardaki [ŞİRKET UNVANI], [ADRES], [İL] alanları dükkân bilgileriyle doldurulacak.)
+(Sayfalardaki [ŞİRKET TİCARİ UNVANI], [ŞİRKET ADRESİ] alanları yayından önce doldurulacak.)
 
 ## Mağaza formları için hazır cevaplar
 - **Veri güvenliği (Google) / Gizlilik etiketi (Apple):** Toplanan veri: yalnızca "Satın alımlar" (abonelik durumu, anonim kimlik; uygulama işlevi için, kişiyle ilişkilendirilmez). Konum, kişiler, fotoğraf, finans bilgisi toplanmaz; fotoğraflar cihazda işlenir. İzleme (tracking) yok. Reklam yok.

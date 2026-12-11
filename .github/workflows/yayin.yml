@@ -1,0 +1,119 @@
+name: Mağazaya yükle
+
+# Elle başlatılır: GitHub → Actions → "Mağazaya yükle" → Run workflow.
+# Gerekli sırlar (Settings → Secrets and variables → Actions):
+#   Google Play: ANDROID_KEYSTORE_BASE64, ANDROID_KEY_PASSWORD, PLAY_SERVICE_ACCOUNT_JSON
+#   App Store:   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
+#   Ödeme (isteğe bağlı): RC_ANDROID_KEY, RC_IOS_KEY
+# Sürüm taslak olarak yüklenir; incelemeye göndermek mağaza panelinde elle yapılır.
+
+on:
+  workflow_dispatch:
+    inputs:
+      hedef:
+        description: Nereye yüklensin?
+        type: choice
+        options: [ikisi, google-play, app-store]
+        default: ikisi
+      play_kanal:
+        description: Google Play kanalı (alpha = kapalı test)
+        type: choice
+        options: [alpha, internal, production]
+        default: alpha
+
+permissions:
+  contents: read
+
+jobs:
+  google-play:
+    if: inputs.hedef != 'app-store'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Sırlar tamam mı?
+        env:
+          J: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          [ -n "$KS" ] || { echo "::error::ANDROID_KEYSTORE_BASE64 eksik (imza anahtarı)"; exit 1; }
+          [ -n "$J" ] || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON eksik (Google Play hizmet hesabı)"; exit 1; }
+
+      - name: Son derlenen AAB'yi indir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download deneme -p Vakitbil.aab -D out
+
+      - name: Gerçek anahtarla imzalı mı?
+        run: |
+          keytool -printcert -jarfile out/Vakitbil.aab | tee imza.txt
+          if grep -q "CN=Android Debug" imza.txt || ! grep -q "CN=Vakitbil" imza.txt; then
+            echo "::error::AAB deneme imzalı. Sırları ekledikten sonra 'Derleme' işini bir kez çalıştır."; exit 1
+          fi
+
+      - uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.yildiz.vakitbil
+          releaseFiles: out/Vakitbil.aab
+          track: ${{ inputs.play_kanal }}
+          status: draft
+
+  app-store:
+    if: inputs.hedef != 'google-play'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Sırlar tamam mı?
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in TEAM KID ISS P8; do [ -n "${!v}" ] || { echo "::error::App Store sırrı eksik: $v"; exit 1; }; done
+          mkdir -p ~/private_keys
+          printf "%s\n" "$P8" > ~/private_keys/AuthKey_$KID.p8
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Projeyi hazırla
+        run: |
+          flutter create --platforms=ios --org com.yildiz --project-name son_gun .
+          rm -f test/widget_test.dart
+          python3 tool/patch_ios.py
+          flutter pub get
+          dart run flutter_launcher_icons -f tool/icons_ios.yaml
+          flutter build ios --config-only --release \
+            --build-name=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//') \
+            --build-number=$(date -u +%Y%m%d%H%M) \
+            --dart-define=RC_IOS_KEY=${{ secrets.RC_IOS_KEY }}
+
+      - name: İmzala ve App Store Connect'e gönder
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $HOME/private_keys/AuthKey_$KID.p8 -authenticationKeyID $KID -authenticationKeyIssuerID $ISS"
+          cat > ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          EOF
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/Runner.xcarchive \
+            DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic $AUTH archive | tail -40
+          xcodebuild -exportArchive -archivePath build/Runner.xcarchive \
+            -exportOptionsPlist ExportOptions.plist -exportPath build/ipa $AUTH | tail -40
+          echo "Gönderildi. App Store Connect → TestFlight'ta 10-30 dakika içinde görünür."

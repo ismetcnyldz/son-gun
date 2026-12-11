@@ -52,16 +52,20 @@ def feature_html():
   </style></head><body><div class="t"><img class="ic" src="{data(os.path.join(ART,'..','..','assets','icon','icon.png'),'image/png')}">
   <h1>Vakit<span>bil</span></h1><p>Son günü sen unut,<br>Vakitbil hatırlatır.</p></div></body></html>'''
 
-os.makedirs(f'{OUT}/ios', exist_ok=True); os.makedirs(f'{OUT}/play', exist_ok=True)
+os.makedirs(f'{OUT}/ios', exist_ok=True); os.makedirs(f'{OUT}/ios-6.3', exist_ok=True); os.makedirs(f'{OUT}/play', exist_ok=True)
 with sync_playwright() as pw:
   b = pw.chromium.launch()
   def render(html, W, H, path):
     pg = b.new_page(viewport={'width': W, 'height': H})
     pg.set_content(html, wait_until='networkidle'); pg.wait_for_timeout(800)
-    pg.screenshot(path=path); pg.close(); print('frame', path)
+    # App Store saydamlık (alfa) kabul etmez: iPhone görselleri JPEG
+    pg.screenshot(path=path, type='jpeg', quality=92) if path.endswith('.jpg') else pg.screenshot(path=path)
+    pg.close(); print('frame', path)
   for i, (shot, bg, eb, t) in enumerate(FRAMES, 1):
     if not os.path.exists(f'{SHOTS}/{shot}.png'): print('missing', shot); continue
-    render(page_html(shot, bg, eb, t, 1290, 2796, 1000, 108), 1290, 2796, f'{OUT}/ios/{i:02d}-{shot}.png')
+    # App Store: 6.9" (1320x2868) ve 6.3" (1206x2622)
+    render(page_html(shot, bg, eb, t, 1320, 2868, 1020, 110), 1320, 2868, f'{OUT}/ios/{i:02d}-{shot}.jpg')
+    render(page_html(shot, bg, eb, t, 1206, 2622, 930, 100), 1206, 2622, f'{OUT}/ios-6.3/{i:02d}-{shot}.jpg')
     render(page_html(shot, bg, eb, t, 1080, 1920, 640, 76), 1080, 1920, f'{OUT}/play/{i:02d}-{shot}.png')
   render(feature_html(), 1024, 500, f'{OUT}/play/feature-graphic.png')
   b.close()
