@@ -65,7 +65,7 @@ TX = {
 'Şüphelendiğin mesajı yapıştır. İçindeki linke tıklamadan kontrol edelim.': ('Paste the suspicious message. We check it without opening the link. Works best for Turkish SMS.', 'Вставьте подозрительное сообщение. Проверим, не открывая ссылку. Лучше всего работает с SMS на турецком.', 'Füge die verdächtige Nachricht ein. Wir prüfen sie, ohne den Link zu öffnen. Funktioniert am besten mit türkischen SMS.'),
 'Mesajı buraya yapıştır': ('Paste the message here', 'Вставьте сообщение сюда', 'Nachricht hier einfügen'),
 'Yapıştır': ('Paste', 'Вставить', 'Einfügen'),
-'Örnek: sahte icra': ('Example: fake debt notice', 'Пример: фальшивый долг', 'Beispiel: falsche Pfändung'),
+'Örnek: sahte icra': ('Example: debt scam', 'Пример: «долг»', 'Beispiel: Pfändung'),
 'Örnek: kargo': ('Example: parcel', 'Пример: посылка', 'Beispiel: Paket'),
 'Kontrol et': ('Check', 'Проверить', 'Prüfen'),
 'Büyük ihtimalle dolandırıcılık': ('Very likely a scam', 'Скорее всего, мошенничество', 'Sehr wahrscheinlich Betrug'),
