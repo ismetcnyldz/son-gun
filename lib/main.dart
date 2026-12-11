@@ -126,8 +126,10 @@ class C {
   static const heroB = Color(0xFF1C3B3F);
 }
 
-TextStyle display(double size, {Color? color, FontWeight w = FontWeight.w700}) =>
-    GoogleFonts.fraunces(fontSize: size, fontWeight: w, color: color ?? C.ink, height: 1.05, letterSpacing: -0.4);
+/// Başlık yazı tipi. Fraunces'te Kiril harfi yok; Rusçada benzer bir serif (Lora) kullanılır.
+TextStyle display(double size, {Color? color, FontWeight w = FontWeight.w700}) => lang.value == 'ru'
+    ? GoogleFonts.lora(fontSize: size, fontWeight: w, color: color ?? C.ink, height: 1.1, letterSpacing: -0.3)
+    : GoogleFonts.fraunces(fontSize: size, fontWeight: w, color: color ?? C.ink, height: 1.05, letterSpacing: -0.4);
 
 class VakitbilApp extends StatefulWidget {
   VakitbilApp({super.key});
