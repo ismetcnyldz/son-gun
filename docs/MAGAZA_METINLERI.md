@@ -44,6 +44,7 @@ Verilen ya da alınan çeklerin, senetlerin ve kredi taksitlerinin vadesini 7, 3
 • Kayıtlarını ve belge fotoğraflarını şifreli tek dosyada yedekle, iCloud Drive ya da Google Drive'a kaydet; telefonun kaybolsa bile kayıtların kaybolmaz.
 • Kayıtların arasında hızlı arama.
 • Koyu ve açık tema.
+• Türkçe, İngilizce, Rusça ve Almanca dil seçeneği.
 
 NELERİ TAKİP EDEBİLİRSİN?
 Trafik sigortası, kasko, DASK, konut ve sağlık sigortası, çek ve senet vadeleri, kredi taksitleri, araç muayenesi, MTV, emlak vergisi, ehliyet, pasaport, kimlik, kira sözleşmesi, telefon ve beyaz eşya garantileri, kredi kartı ödemeleri, dijital abonelikler, faturalar ve daha fazlası.
