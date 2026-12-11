@@ -383,7 +383,7 @@ class _TurkeyCalendarPageState extends State<TurkeyCalendarPage> {
               value: commercial,
               onChanged: (v) => setState(() => commercial = v),
               title: Text(L('Ticari araç (taksi, kamyonet vb.)'), style: TextStyle(color: C.ink, fontWeight: FontWeight.w700)),
-              activeColor: C.accent,
+              activeThumbColor: C.accent,
             ),
             const SizedBox(height: 4),
             _check(L('Araç muayenesi'),

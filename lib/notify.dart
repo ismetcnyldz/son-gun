@@ -115,13 +115,13 @@ class Notifier {
     all.sort((a, b) => a.$1.compareTo(b.$1));
     final limit = defaultTargetPlatform == TargetPlatform.iOS ? 60 : 400;
     var id = 1;
-    for (final (when, title, body) in all.take(limit)) {
+    for (final (at, title, body) in all.take(limit)) {
       try {
         await _plugin.zonedSchedule(
           id++,
           title,
           body,
-          when,
+          at,
           _details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,

@@ -1,7 +1,5 @@
 // Dil desteği: Türkçe (kaynak), İngilizce, Rusça, Almanca.
 // Metinler Türkçe yazılır, L('...') çevirir. Bu dosya tool/i18n'den üretilir; çeviriyi orada değiştir.
-import 'dart:ui' show PlatformDispatcher;
-
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
