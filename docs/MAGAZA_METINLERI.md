@@ -86,7 +86,7 @@ Görseller her derlemede uygulamanın güncel hâlinden otomatik yeniden üretil
 - Gizlilik politikası: https://vakitbil.com/yasal/gizlilik.html
 - KVKK: https://vakitbil.com/yasal/kvkk.html
 - Kullanım şartları: https://vakitbil.com/yasal/sartlar.html
-(Sayfalardaki [ŞİRKET TİCARİ UNVANI], [ŞİRKET ADRESİ] alanları yayından önce doldurulacak.)
+
 
 ## Mağaza formları için hazır cevaplar
 - **Veri güvenliği (Google) / Gizlilik etiketi (Apple):** Toplanan veri: yalnızca "Satın alımlar" (abonelik durumu, anonim kimlik; uygulama işlevi için, kişiyle ilişkilendirilmez). Konum, kişiler, fotoğraf, finans bilgisi toplanmaz; fotoğraflar cihazda işlenir. İzleme (tracking) yok. Reklam yok.
