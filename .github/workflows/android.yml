@@ -59,6 +59,14 @@ jobs:
       - name: Testler
         run: flutter test
 
+      - name: Android NDK'yı önceden kur (indirme kesilirse tekrar dener)
+        run: |
+          for i in 1 2 3 4; do
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" > /tmp/ndk.log 2>&1 && break
+            echo "NDK indirme denemesi $i başarısız, tekrar deneniyor"; tail -3 /tmp/ndk.log
+            rm -rf "$ANDROID_HOME/ndk/28.2.13676358"; sleep 15
+          done
+
       - name: APK ve mağaza paketi (AAB) derle
         env:
           RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
