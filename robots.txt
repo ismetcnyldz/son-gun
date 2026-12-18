@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /uygulama/
+Sitemap: https://vakitbil.com/sitemap.xml
