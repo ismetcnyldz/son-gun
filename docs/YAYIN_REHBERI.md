@@ -33,7 +33,7 @@ GitHub → son-gun → Settings → Secrets and variables → Actions → New re
 6. **Kapalı test:** Test kullanıcıları için e-posta listesi oluştur, ülke: Türkiye (istersen tüm ülkeler). Davet linkini test edenlere gönder. 12+ kişi, 14 gün kesintisiz.
 7. **Abonelikler:** Para kazanma → Abonelikler:
    - `vakitbil_aylik`, temel plan `aylik`, 1 ay, ₺49,99
-   - `vakitbil_yillik`, temel plan `yillik`, 1 yıl, ₺399
+   - `vakitbil_yillik`, temel plan `yillik`, 1 yıl, ₺399,99 (KDV dahil; Play ,99 ile bitirir)
 8. **Ödeme profili:** Banka hesabı (20/B ise o hesap), vergi bilgileri.
 9. **Otomatik yükleme için hizmet hesabı:** Google Cloud Console → yeni proje → "Google Play Android Developer API"yi etkinleştir → Hizmet hesabı oluştur → Anahtar (JSON) indir. Play Console → Kullanıcılar ve izinler → hizmet hesabının e-postasını davet et, Vakitbil için "Sürüm yönetimi" yetkisi. JSON'u `PLAY_SERVICE_ACCOUNT_JSON` sırrına koy.
 10. **14 gün dolunca:** Üretim erişimi başvurusu (test sorularına cevaplar: kaç kişi test etti, hangi geri bildirimler geldi, neler düzeltildi). Onaydan sonra **Mağazaya yükle** işi `production` ile çalıştırılır, panelden yayına gönderilir.
@@ -45,7 +45,7 @@ GitHub → son-gun → Settings → Secrets and variables → Actions → New re
 4. **API anahtarı:** Kullanıcılar ve Erişim → Entegrasyonlar → App Store Connect API → Takım anahtarı oluştur, rol **Admin** (bulut imzalama için). Issuer ID, Key ID ve indirilen `.p8` dosyası sırlara.
 5. **Yükle:** GitHub → Actions → Mağazaya yükle → `app-store`. 10-30 dakikada TestFlight'ta görünür. Şifreleme sorusu: uygulama standart AES ile sadece yedek dosyasını şifreliyor; "standart şifreleme, muafiyet" seçeneği.
 6. **TestFlight:** Dış test grubu → davet linki. iPhone kullanan tanıdıklar buradan dener.
-7. **Abonelikler:** Abonelik grubu "Vakitbil Premium" → `vakitbil_aylik` (1 ay, ₺49,99), `vakitbil_yillik` (1 yıl, ₺399). Her birine Türkçe ad ve açıklama, inceleme ekran görüntüsü (abonelik ekranı).
+7. **Abonelikler:** Abonelik grubu "Vakitbil Premium" → `vakitbil_aylik` (1 ay, ₺49,99), `vakitbil_yillik` (1 yıl, ₺399,99). Her birine Türkçe ad ve açıklama, inceleme ekran görüntüsü (abonelik ekranı).
 8. **Ürün sayfası:** Metinler `MAGAZA_METINLERI.md`; görseller `vakitbil.com/store/ios/` (6.9") ve `store/ios-6.3/`. Diller: Türkçe, İngilizce, Rusça, Almanca. Uygulama gizliliği formu (hazır cevaplar), yaş derecelendirmesi 4+, destek URL'si `https://vakitbil.com`, gizlilik URL'si.
 9. **İnceleme notu:** "Giriş gerekmez. 30 günlük deneme uygulama içinde kart bilgisi olmadan başlar; deneme sonrası abonelik App Store üzerinden alınır. Fotoğraftan tarih okuma cihazda yapılır."
    Olası soru: Apple, abonelikli uygulamalarda denemenin App Store'un "ücretsiz deneme" teklifiyle yapılmasını isteyebilir. Ret gelirse iPhone'da yerel deneme kapatılır, aboneliklere "1 ay ücretsiz" tanıtım teklifi eklenir (kod değişikliği küçük).

@@ -25,6 +25,6 @@ Uygulama (belge, garanti, kart, abonelik, çek/senet takibi; fotoğraftan tarih 
 3. **Yasal sayfalar:** site/yasal içindeki [ŞİRKET TİCARİ UNVANI], [ADRES], [İL] alanlarını hesap sahibinin bilgileriyle doldur.
 4. **İmza anahtarı:** Yükleme anahtarı oluştur, GitHub Secrets'a ekle (ANDROID_KEYSTORE_BASE64, ANDROID_KEY_PASSWORD).
 5. **Kapalı test:** 14-15 test kullanıcısı, 14 gün.
-6. **Abonelikler:** Play Console'da vakitbil_aylik (₺49,99) ve vakitbil_yillik (₺399); RevenueCat anahtarı: GitHub Secrets RC_ANDROID_KEY, yetki adı "premium".
+6. **Abonelikler:** Play Console'da vakitbil_aylik (₺49,99) ve vakitbil_yillik (₺399,99); RevenueCat anahtarı: GitHub Secrets RC_ANDROID_KEY, yetki adı "premium".
 7. **Yayın başvurusu** ve sitedeki mağaza düğmelerine gerçek bağlantılar.
 8. Sonra: Apple hesabı (99$/yıl) ve iPhone sürümü; kodu gizliye almak için siteyi Cloudflare Pages'e taşımak.

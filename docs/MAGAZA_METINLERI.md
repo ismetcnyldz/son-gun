@@ -94,7 +94,7 @@ Görseller her derlemede uygulamanın güncel hâlinden otomatik yeniden üretil
 - **Hedef kitle:** 18 yaş ve üstü.
 - **Reklam içeriyor mu:** Hayır.
 - **Uygulama erişimi (test için giriş):** Giriş gerekmez.
-- **Abonelik ürünleri (RevenueCat ve mağazada açılacak):** `vakitbil_aylik` (₺49,99/ay), `vakitbil_yillik` (₺399/yıl), yetki adı: `premium`.
+- **Abonelik ürünleri (RevenueCat ve mağazada açılacak):** `vakitbil_aylik` (₺49,99/ay), `vakitbil_yillik` (₺399,99/yıl), yetki adı: `premium`.
 
 ---
 

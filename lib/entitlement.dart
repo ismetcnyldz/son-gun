@@ -9,7 +9,7 @@ import 'billing.dart';
 class Entitlement extends ChangeNotifier {
   static const trialDays = 30;
   static const monthlyPrice = '₺49,99';
-  static const yearlyPrice = '₺399';
+  static const yearlyPrice = '₺399,99';
 
   /// Ödeme sistemi bağlı mı? (mağaza anahtarı verilince true olur)
   static bool get billingReady => Billing.ready;
