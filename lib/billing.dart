@@ -51,8 +51,8 @@ class Billing {
     final p = package(yearly);
     if (p == null) throw L('Paketler yüklenemedi. İnternet bağlantını kontrol et.');
     try {
-      final info = await Purchases.purchasePackage(p);
-      _apply(info);
+      final result = await Purchases.purchasePackage(p);
+      _apply(result.customerInfo);
       return entitlement.subscribed;
     } on PlatformException catch (e) {
       if (PurchasesErrorHelper.getErrorCode(e) == PurchasesErrorCode.purchaseCancelledError) return false;
