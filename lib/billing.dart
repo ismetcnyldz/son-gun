@@ -1,6 +1,6 @@
 // Mağaza ödemeleri (RevenueCat). Anahtarlar derleme sırasında verilir:
 //   --dart-define=RC_ANDROID_KEY=... --dart-define=RC_IOS_KEY=...
-// Anahtar yoksa (şimdilik) ödeme kapalıdır, uygulama deneme modunda çalışır.
+// Derlemede anahtar verilmezse aşağıdaki herkese açık (public) mağaza anahtarları kullanılır.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -9,8 +9,11 @@ import 'entitlement.dart';
 import 'i18n.dart';
 
 class Billing {
-  static const _androidKey = String.fromEnvironment('RC_ANDROID_KEY');
-  static const _iosKey = String.fromEnvironment('RC_IOS_KEY');
+  static const _androidEnv = String.fromEnvironment('RC_ANDROID_KEY');
+  static const _iosEnv = String.fromEnvironment('RC_IOS_KEY');
+  // RevenueCat "public SDK key": gizli değildir, uygulamanın içinde durması normaldir.
+  static const _androidKey = _androidEnv == '' ? 'goog_OwEWEbAIrIsWHoSnHDjwKsaHbqL' : _androidEnv;
+  static const _iosKey = _iosEnv == '' ? 'appl_eVyYFdwncxxEWYDvZBpGmXuYuSk' : _iosEnv;
 
   /// RevenueCat panelinde açılacak yetkinin adı
   static const entitlementId = 'premium';
