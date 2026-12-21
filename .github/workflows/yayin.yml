@@ -3,7 +3,7 @@ name: Mağazaya yükle
 # Elle başlatılır: GitHub → Actions → "Mağazaya yükle" → Run workflow.
 # Gerekli sırlar (Settings → Secrets and variables → Actions):
 #   Google Play: ANDROID_KEYSTORE_BASE64, ANDROID_KEY_PASSWORD, PLAY_SERVICE_ACCOUNT_JSON
-#   App Store:   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
+#   App Store:   ASC_KEY_P8 (kimlik numaraları dosyada hazır; istenirse APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID ile değiştirilebilir)
 #   Ödeme (isteğe bağlı): RC_ANDROID_KEY, RC_IOS_KEY
 # Sürüm taslak olarak yüklenir; incelemeye göndermek mağaza panelinde elle yapılır.
 
@@ -67,9 +67,9 @@ jobs:
 
       - name: Sırlar tamam mı?
         env:
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          KID: ${{ secrets.ASC_KEY_ID }}
-          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID || 'NT82X54TCY' }}
+          KID: ${{ secrets.ASC_KEY_ID || 'MPQXWKVTPF' }}
+          ISS: ${{ secrets.ASC_ISSUER_ID || '260bbe43-bf7f-4203-bdb1-fe90cdf79def' }}
           P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           for v in TEAM KID ISS P8; do [ -n "${!v}" ] || { echo "::error::App Store sırrı eksik: $v"; exit 1; }; done
@@ -95,9 +95,9 @@ jobs:
 
       - name: İmzala ve App Store Connect'e gönder
         env:
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          KID: ${{ secrets.ASC_KEY_ID }}
-          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID || 'NT82X54TCY' }}
+          KID: ${{ secrets.ASC_KEY_ID || 'MPQXWKVTPF' }}
+          ISS: ${{ secrets.ASC_ISSUER_ID || '260bbe43-bf7f-4203-bdb1-fe90cdf79def' }}
         run: |
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $HOME/private_keys/AuthKey_$KID.p8 -authenticationKeyID $KID -authenticationKeyIssuerID $ISS"
           cat > ExportOptions.plist <<EOF
