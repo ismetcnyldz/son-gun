@@ -11,6 +11,28 @@ import 'main.dart';
 import 'models.dart';
 import 'i18n.dart';
 
+/// Mağaza adını cihaza göre sadeleştirir: iPhone'da yalnızca App Store, Android'de yalnızca Google Play yazar.
+String storeText(String s) {
+  final ios = defaultTargetPlatform == TargetPlatform.iOS;
+  final pairs = ios
+      ? const {
+          'App Store / Google Play': 'App Store',
+          'App Store ya da Google Play': 'App Store',
+          'App Store or Google Play': 'App Store',
+          'App Store или Google Play': 'App Store',
+          'App-Store- oder Google-Play-': 'App-Store-',
+        }
+      : const {
+          'App Store / Google Play': 'Google Play',
+          'App Store ya da Google Play': 'Google Play',
+          'App Store or Google Play': 'Google Play',
+          'App Store или Google Play': 'Google Play',
+          'App-Store- oder Google-Play-': 'Google-Play-',
+        };
+  pairs.forEach((a, b) => s = s.replaceAll(a, b));
+  return s;
+}
+
 class PaywallPage extends StatefulWidget {
   const PaywallPage({super.key, this.firstRun = false});
   final bool firstRun;
@@ -180,8 +202,8 @@ class _PaywallPageState extends State<PaywallPage> {
                 const SizedBox(height: 10),
                 Text(
                   started
-                      ? L('Abonelik, iptal edilmedikçe {0} olarak otomatik yenilenir. Yenilemeden en az 24 saat önce App Store / Google Play hesap ayarlarından iptal edebilirsin. Abone olmasan da kayıtların silinmez.',
-                          [yearly ? L('yıllık {0}', [_yearly]) : L('aylık {0}', [_monthly])])
+                      ? storeText(L('Abonelik, iptal edilmedikçe {0} olarak otomatik yenilenir. Yenilemeden en az 24 saat önce App Store / Google Play hesap ayarlarından iptal edebilirsin. Abone olmasan da kayıtların silinmez.',
+                          [yearly ? L('yıllık {0}', [_yearly]) : L('aylık {0}', [_monthly])]))
                       : L('Deneme için kart ya da ödeme bilgisi istenmez. {0} gün sonra devam etmek istersen {1} ile abone olabilirsin. Abone olmasan da kayıtların silinmez.',
                           [Entitlement.trialDays, yearly ? L('yıllık {0}', [_yearly]) : L('aylık {0}', [_monthly])]),
                   textAlign: TextAlign.center,
@@ -218,7 +240,7 @@ class _PaywallPageState extends State<PaywallPage> {
               const SizedBox(height: 18),
               Text(L('Aboneliğin aktif'), style: display(30)),
               const SizedBox(height: 10),
-              Text(L('Bütün özellikler açık. Aboneliğini App Store ya da Google Play hesap ayarlarından yönetebilirsin.'),
+              Text(storeText(L('Bütün özellikler açık. Aboneliğini App Store ya da Google Play hesap ayarlarından yönetebilirsin.')),
                   textAlign: TextAlign.center, style: TextStyle(color: C.muted, height: 1.4)),
               const SizedBox(height: 18),
               OutlinedButton(
