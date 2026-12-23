@@ -35,7 +35,22 @@ else:
     "-dontwarn com.google.mlkit.vision.text.devanagari.**\n"
     "-dontwarn com.google.mlkit.vision.text.japanese.**\n"
     "-dontwarn com.google.mlkit.vision.text.korean.**\n"
-    "-keep class com.dexterous.** { *; }\n",
+    "-keep class com.dexterous.** { *; }\n"
+    # Gson: flutter_local_notifications 18 kayıtlı bildirimleri TypeToken ile okur.
+    # Tür bilgisi silinirse telefon yeniden açıldığında ya da uygulama
+    # güncellendiğinde "TypeToken must be created with a type argument" ile kapanır.
+    "-keepattributes Signature,InnerClasses,EnclosingMethod\n"
+    "-keepattributes RuntimeVisibleAnnotations,AnnotationDefault\n"
+    "-dontwarn sun.misc.**\n"
+    "-keep class com.google.gson.reflect.TypeToken { *; }\n"
+    "-keep class * extends com.google.gson.reflect.TypeToken\n"
+    "-keep class * extends com.google.gson.TypeAdapter\n"
+    "-keep class * implements com.google.gson.TypeAdapterFactory\n"
+    "-keep class * implements com.google.gson.JsonSerializer\n"
+    "-keep class * implements com.google.gson.JsonDeserializer\n"
+    "-keepclassmembers,allowobfuscation class * {\n"
+    "  @com.google.gson.annotations.SerializedName <fields>;\n"
+    "}\n",
     encoding="utf-8",
 )
 if kts.exists():
