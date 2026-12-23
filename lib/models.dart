@@ -9,7 +9,7 @@ const String appName = 'Vakitbil';
 
 /// Destek e-postası (Cloudflare ile Gmail'e yönlendirilir)
 const String supportEmail = 'destek@vakitbil.com';
-const String appVersion = '1.0.0';
+const String appVersion = '1.0.1';
 
 /// Yasal sayfalar
 const String siteBase = 'https://vakitbil.com';
